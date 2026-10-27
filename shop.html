@@ -41,10 +41,6 @@
   .h-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .eyebrow{ font-size:12px; font-weight:700; letter-spacing:1px; color:var(--yellow); }
   .h-title{ font-family:'Kanit',sans-serif; font-weight:700; font-size:22px; line-height:1.2; }
-  .line-btn{ margin-left:auto; padding:0 12px !important; gap:6px !important; font-size:17px !important; }
-  .h-row .open-toggle{ white-space:nowrap; flex-shrink:0; }
-  .line-btn .ldot{ width:8px; height:8px; border-radius:50%; background:#9A8F86; }
-  .line-btn .ldot.on{ background:#22B35A; box-shadow:0 0 0 3px rgba(34,179,90,.25); }
   .open-toggle{ display:flex; align-items:center; gap:10px; min-height:44px; padding:0 8px 0 14px; border-radius:999px; background:rgba(255,255,255,.1); font-size:13.5px; font-weight:700; border:none; color:#fff; }
   .sw{ width:44px; height:26px; border-radius:999px; background:#6b5b50; position:relative; transition:background .2s; flex-shrink:0; }
   .sw::after{ content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
@@ -106,6 +102,9 @@
   .m-move button{ width:34px; height:24px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:11px; color:var(--muted); }
   .m-move button:disabled{ opacity:.3; }
   .m-sub .pill{ margin-right:4px; }
+  .pill.drink{ background:#E3F0FF; color:#1D4E89; }
+  .pill.snack{ background:#FFF0C2; color:#6B4A00; }
+  .seg{ grid-template-columns:repeat(3,1fr) !important; }
   .img-pick{ display:flex; align-items:center; justify-content:center; width:160px; height:160px; margin:0 auto; border-radius:18px; overflow:hidden; cursor:pointer;
     border:2px dashed #D9CBB4; background:#FFFBF2; color:var(--muted); font-weight:700; font-size:14px; }
   .img-pick.wide{ width:100%; height:auto; aspect-ratio:5/2; }
@@ -178,7 +177,6 @@
           <div class="eyebrow"><span class="live" id="liveDot"></span>หลังร้าน</div>
           <div class="h-title" id="hTitle">คิวออเดอร์</div>
         </div>
-        <button class="open-toggle line-btn" id="lineBtn" aria-label="ตั้งค่าแจ้งลูกค้าทาง LINE"><span class="ldot" id="lineDot"></span>🔔</button>
         <button class="open-toggle" id="openToggle" aria-pressed="true">
           <span id="openLabel">เปิดรับ</span><span class="sw on" id="openSw"></span>
         </button>
@@ -210,7 +208,7 @@
       </button>
       <button data-view="promo">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
-        โปร/ประกาศ
+        โปรโมชั่น
       </button>
     </div>
   </nav>
@@ -294,7 +292,7 @@ async function boot(){
     await sb.auth.signOut(); return;
   }
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
-  await Promise.all([loadOrders(), loadMenu(), loadSettings(), loadLineCfg()]);
+  await Promise.all([loadOrders(), loadMenu(), loadSettings()]);
   orders.forEach(o => knownIds.add(o.id));
   subscribe();
   render();
@@ -372,7 +370,7 @@ function render(){
   $('openToggle').setAttribute('aria-pressed', String(shopOpen));
 
   $('queueTabs').classList.toggle('hidden', currentView !== 'queue');
-  $('hTitle').textContent = { queue: 'คิวออเดอร์', menu: 'จัดการเมนู', sales: 'ยอดขายวันนี้', promo: 'โปร & ประกาศ' }[currentView];
+  $('hTitle').textContent = { queue: 'คิวออเดอร์', menu: 'จัดการเมนู', sales: 'ยอดขายวันนี้', promo: 'โปรโมชั่น' }[currentView];
   ['queue','menu','sales','promo'].forEach(v => $(v + 'View').classList.toggle('hidden', v !== currentView));
   document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.view === currentView));
 
@@ -536,10 +534,10 @@ async function loadPromos(){
 // ---------------- เมนู: รายการ ----------------
 function renderMenu(){
   const rows = menu.map((m, i) => {
-    const price = m.type === 'snack'
+    const price = (m.type === 'snack' || (m.type === 'drink' && (m.sizes || []).length))
       ? (m.sizes || []).map(z => `${esc(z.label.split(' (')[0])} ฿${esc(z.price)}`).join(' · ')
       : baht(m.price);
-    const tags = [!m.active ? '<span class="pill cancel">ซ่อนอยู่</span>' : '', m.sold_out ? '<span class="pill wait">หมด</span>' : ''].join('');
+    const tags = [m.type === 'drink' ? '<span class="pill drink">เครื่องดื่ม</span>' : m.type === 'snack' ? '<span class="pill snack">ทานเล่น</span>' : '',!m.active ? '<span class="pill cancel">ซ่อนอยู่</span>' : '', m.sold_out ? '<span class="pill wait">หมด</span>' : ''].join('');
     return `<div class="m-item ${m.sold_out || !m.active ? 'off' : ''}">
       <button class="m-open" data-edit-menu="${esc(m.id)}" aria-label="แก้ไข ${esc(m.name)}">
         ${imgOf(m) ? `<img src="${esc(imgOf(m))}" alt="">` : `<div class="ph"></div>`}
@@ -556,19 +554,23 @@ function renderMenu(){
     </div>`;
   }).join('');
   $('menuView').innerHTML = `
-    <button class="btn btn-red" style="width:100%;margin-bottom:10px" data-new-menu>+ เพิ่มเมนูใหม่</button>
+    <div class="grid2" style="margin:0 0 10px">
+      <button class="btn btn-red" data-new-menu>+ เพิ่มเมนูอาหาร</button>
+      <button class="btn btn-ghost" data-new-menu="drink">+ เพิ่มเครื่องดื่ม</button>
+    </div>
     <div style="font-size:13px;color:var(--muted);margin:2px 4px 10px">แตะเมนูเพื่อแก้ไข · สวิตช์ = เปิดขาย/หมด · ▲▼ = ลำดับในหน้าลูกค้า</div>
     ${rows || '<div class="empty">ยังไม่มีเมนู</div>'}`;
 }
 
 // ---------------- เมนู: หน้าต่างแก้ไข ----------------
-function openMenuEditor(id){
+function openMenuEditor(id, presetType){
   const m = id ? menu.find(x => x.id === id) : null;
   editing = m ? JSON.parse(JSON.stringify(m)) : {
     id: null, type: 'rice', name: '', price: 60, description: '', img_url: null, active: true, sold_out: false,
     no_veggie: false, egg_price: 9, sizes: [{ key: 'M', label: 'ไซส์ M', price: 39 }], sauces: [{ key: 'ketchup', label: 'ซอสมะเขือเทศ', extra: 0 }],
     sort: (menu.reduce((s, x) => Math.max(s, x.sort || 0), 0) + 1)
   };
+  if (!m && presetType === 'drink'){ editing.type = 'drink'; editing.price = 20; editing.sizes = []; editing.sauces = []; }
   if (!editing.sizes || !editing.sizes.length) editing.sizes = [{ key: newKey('s'), label: '', price: 0 }];
   if (!editing.sauces) editing.sauces = [];
   pendingImage = null;
@@ -595,7 +597,7 @@ function renderMenuEditor(){
       <label class="field"><span>ชื่อเมนู</span><input id="fName" value="${esc(e.name)}" placeholder="เช่น ข้าวไก่กรอบซอสกระเทียม"></label>
       <label class="field"><span>คำอธิบายสั้น ๆ</span><input id="fDesc" value="${esc(e.description)}" placeholder="เช่น ไก่กรอบชิ้นโต คลุกซอสเข้มข้น"></label>
       <div class="field"><span>หมวด</span>
-        <div class="seg"><button class="${e.type === 'rice' ? 'on' : ''}" data-type="rice">เมนูข้าว</button><button class="${e.type === 'snack' ? 'on' : ''}" data-type="snack">ของทานเล่น</button></div>
+        <div class="seg"><button class="${e.type === 'rice' ? 'on' : ''}" data-type="rice">เมนูข้าว</button><button class="${e.type === 'snack' ? 'on' : ''}" data-type="snack">ของทานเล่น</button><button class="${e.type === 'drink' ? 'on' : ''}" data-type="drink">เครื่องดื่ม</button></div>
       </div>
     </div>
     ${e.type === 'rice' ? `
@@ -606,6 +608,16 @@ function renderMenuEditor(){
         <label class="field" style="margin:0"><span>เพิ่มไข่ข้น +฿</span><input id="fEgg" value="${esc(e.egg_price ?? 9)}" inputmode="numeric"></label>
       </div>
       <label class="check"><input type="checkbox" id="fNoVeg" ${e.no_veggie ? 'checked' : ''}> เมนูนี้ไม่มีตัวเลือก “ใส่ผัก/ไม่ใส่ผัก”</label>
+    </div>` : e.type === 'drink' ? `
+    <div class="box">
+      <h3>ราคา</h3>
+      <label class="field" style="margin:0"><span>ราคา (บาท)</span><input id="fPrice" value="${esc(e.price ?? '')}" inputmode="numeric" placeholder="เช่น 20"></label>
+    </div>
+    <div class="box">
+      <h3>ขนาดแก้ว (ไม่บังคับ)</h3>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">มีขนาดเดียว เว้นว่างไว้ได้เลย · ถ้าใส่ขนาด ลูกค้าต้องเลือก 1 และใช้ราคาตามขนาดแทน</div>
+      ${sizeRows.replace(/เช่น ไซส์ L \(250 กรัม\)/g, 'เช่น 22 oz')}
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" data-add-size>+ เพิ่มขนาด</button>
     </div>` : `
     <div class="box">
       <h3>ไซส์และราคา (ลูกค้าต้องเลือก 1)</h3>${sizeRows}
@@ -647,14 +659,16 @@ async function saveMenu(btn){
   const e = editing, err = msg => { $('editErr').textContent = msg; };
   if (!e.name) return err('ใส่ชื่อเมนูก่อนนะ');
   if (e.type === 'rice' && !(e.price > 0)) return err('ใส่ราคาให้ถูกต้อง');
-  const sizes = e.type === 'snack' ? e.sizes.filter(z => z.label) : [];
+  const sizes = (e.type === 'snack' || e.type === 'drink') ? e.sizes.filter(z => z.label) : [];
+  if (e.type === 'drink' && !sizes.length && !(e.price > 0)) return err('ใส่ราคาเครื่องดื่มให้ถูกต้อง');
+  if (e.type === 'drink' && sizes.some(z => !(z.price > 0))) return err('ราคาแต่ละขนาดต้องมากกว่า 0');
   if (e.type === 'snack' && (!sizes.length || sizes.some(z => !(z.price > 0)))) return err('ของทานเล่นต้องมีอย่างน้อย 1 ไซส์ และราคาต้องมากกว่า 0');
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   try {
     if (pendingImage) e.img_url = await uploadImage(pendingImage, 'menu');
     const row = {
       type: e.type, name: e.name, description: e.description, img_url: e.img_url || null,
-      price: e.type === 'rice' ? e.price : null, egg_price: e.type === 'rice' ? (e.egg_price || 0) : 9,
+      price: (e.type === 'rice' || e.type === 'drink') ? (e.price > 0 ? e.price : null) : null, egg_price: e.type === 'rice' ? (e.egg_price || 0) : 9,
       no_veggie: e.type === 'rice' ? !!e.no_veggie : false,
       sizes: uniqueKeys(sizes, 's').map(z => ({ key: z.key, label: z.label, price: z.price })),
       sauces: e.type === 'snack' ? uniqueKeys(e.sauces.filter(c => c.label), 'c').map(c => ({ key: c.key, label: c.label, extra: c.extra || 0 })) : [],
@@ -695,69 +709,55 @@ function promoState(p){
   return ['paid', 'กำลังแสดง'];
 }
 function renderPromos(){
-  const card = p => {
+  const rows = promos.map(p => {
     const [cls, label] = promoState(p);
     const when = (p.starts_at || p.ends_at) ? `${p.starts_at ? timeDate(p.starts_at) : 'ตอนนี้'} – ${p.ends_at ? timeDate(p.ends_at) : 'ไม่มีกำหนด'}` : 'แสดงตลอด';
-    const ann = p.kind === 'announce';
     return `<button class="promo-card" data-edit-promo="${esc(p.id)}">
       ${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="promo-ph">ยังไม่มีรูปแบนเนอร์</div>'}
       <div class="promo-body">
         <div style="display:flex;align-items:center;gap:8px"><b class="k" style="font-size:16px;flex:1">${esc(p.title)}</b><span class="pill ${cls}">${label}</span></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px">${ann ? 'ประกาศ · ขึ้นสไลด์ด้านบนอย่างเดียว' : (p.price != null ? `สั่งได้ ${baht(p.price)}` : 'แบนเนอร์อย่างเดียว (สั่งไม่ได้)')} · ${when}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">${p.price != null ? `สั่งได้ ${baht(p.price)}` : 'แบนเนอร์อย่างเดียว (สั่งไม่ได้)'} · ${when}</div>
       </div>
     </button>`;
-  };
-  const anns = promos.filter(p => p.kind === 'announce').map(card).join('');
-  const rows = promos.filter(p => p.kind !== 'announce').map(card).join('');
+  }).join('');
   $('promoView').innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <button class="btn btn-red" data-new-promo>+ เพิ่มโปรโมชั่น</button>
-      <button class="btn btn-ghost" data-new-announce>+ เพิ่มประกาศ</button>
-    </div>
-    <div style="font-size:13px;color:var(--muted);margin:2px 4px 14px;line-height:1.55">
-      <b>ประกาศ</b> = ขึ้นเป็นภาพสไลด์ด้านบนอย่างเดียว (เช่น เมนูใหม่เร็วๆ นี้, ร้านหยุด)<br>
-      <b>โปรโมชั่น</b> = ขึ้นสไลด์ด้านบน และอยู่ในหมวด “โปรโมชั่น” ให้ลูกค้ากดดู/สั่ง</div>
-    <div class="k" style="font-weight:700;font-size:16px;margin:4px 4px 8px">ประกาศ</div>
-    ${anns || '<div class="empty" style="padding:14px">ยังไม่มีประกาศ</div>'}
-    <div class="k" style="font-weight:700;font-size:16px;margin:16px 4px 8px">โปรโมชั่น</div>
-    ${rows || '<div class="empty" style="padding:14px">ยังไม่มีโปรโมชั่น</div>'}`;
+    <button class="btn btn-red" style="width:100%;margin-bottom:10px" data-new-promo>+ เพิ่มโปรโมชั่น</button>
+    <div style="font-size:13px;color:var(--muted);margin:2px 4px 10px">โปรที่กำลังแสดงจะขึ้นเป็น<b>ภาพสไลด์ด้านบน</b>และในหมวด<b>“โปรโมชั่น”</b>ของหน้าลูกค้า</div>
+    ${rows || '<div class="empty">ยังไม่มีโปรโมชั่น</div>'}`;
 }
 const timeDate = ts => new Date(ts).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-function openPromoEditor(id, kind){
+function openPromoEditor(id){
   const p = id ? promos.find(x => x.id === id) : null;
-  editing = p ? { ...p, kind: p.kind === 'announce' ? 'announce' : 'promo' } : { id: null, kind: kind === 'announce' ? 'announce' : 'promo', title: '', detail: '', image_url: null, price: null, starts_at: null, ends_at: null, active: true,
+  editing = p ? { ...p } : { id: null, title: '', detail: '', image_url: null, price: null, starts_at: null, ends_at: null, active: true,
                              sort: promos.reduce((s, x) => Math.max(s, x.sort || 0), 0) + 1 };
   pendingImage = null; renderPromoEditor(); $('detailOverlay').classList.add('show');
 }
 function renderPromoEditor(){
   const e = editing, img = pendingImage ? URL.createObjectURL(pendingImage) : e.image_url;
-  const ann = e.kind === 'announce', noun = ann ? 'ประกาศ' : 'โปรโมชั่น';
   $('detailSheet').dataset.id = '';
   $('detailSheet').innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div class="room" style="font-size:22px">${e.id ? 'แก้ไข' : 'เพิ่ม'}${noun}</div>
+      <div class="room" style="font-size:22px">${e.id ? 'แก้ไขโปรโมชั่น' : 'เพิ่มโปรโมชั่น'}</div>
       <button class="icon-btn" data-close aria-label="ปิด">✕</button>
     </div>
-    <div class="seg" style="margin-top:12px"><button class="${ann ? '' : 'on'}" data-promo-kind="promo">โปรโมชั่น</button><button class="${ann ? 'on' : ''}" data-promo-kind="announce">ประกาศ</button></div>
-    <div style="font-size:12.5px;color:var(--muted);margin:6px 4px 0;line-height:1.5">${ann ? 'ประกาศ: ขึ้นเป็นภาพสไลด์ด้านบนอย่างเดียว ไม่อยู่ในหมวดโปรโมชั่น ลูกค้ากดไม่ได้ และไม่มีป้ายชื่อทับรูป' : 'โปรโมชั่น: ขึ้นสไลด์ด้านบน (มีป้ายชื่อมุมซ้ายล่าง) และอยู่ในหมวดโปรโมชั่น'}</div>
     <div class="box">
       <label class="img-pick wide">${img ? `<img src="${esc(img)}" alt="">` : '<span>+ เพิ่มรูปแบนเนอร์</span>'}
         <input type="file" accept="image/*" id="promoImgInput" hidden></label>
       <div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">รูปแนวนอน สัดส่วนประมาณ 5:2 (เช่น 1200×480) จะพอดีแถบด้านบน</div>
-      <label class="field"><span>${ann ? 'ชื่อประกาศ (ไว้ดูในหลังร้าน)' : 'หัวข้อโปรโมชั่น'}</span><input id="pTitle" value="${esc(e.title)}" placeholder="${ann ? 'เช่น เมนูใหม่เร็วๆ นี้' : 'เช่น เซ็ตอิ่มคุ้ม ไก่ + ฟรายส์'}"></label>
-      <label class="field" ${ann ? 'style="display:none"' : ''}><span>รายละเอียด</span><input id="pDetail" value="${esc(e.detail)}" placeholder="เช่น ข้าวไก่กรอบ 1 + เฟรนช์ฟรายส์ M"></label>
-      <label class="field" ${ann ? 'style="display:none"' : ''}><span>ราคาโปร (บาท) — เว้นว่าง = เป็นแบนเนอร์อย่างเดียว ลูกค้าสั่งไม่ได้</span><input id="pPrice" value="${esc(e.price ?? '')}" inputmode="numeric" placeholder="เช่น 89"></label>
+      <label class="field"><span>หัวข้อโปรโมชั่น</span><input id="pTitle" value="${esc(e.title)}" placeholder="เช่น เซ็ตอิ่มคุ้ม ไก่ + ฟรายส์"></label>
+      <label class="field"><span>รายละเอียด</span><input id="pDetail" value="${esc(e.detail)}" placeholder="เช่น ข้าวไก่กรอบ 1 + เฟรนช์ฟรายส์ M"></label>
+      <label class="field"><span>ราคาโปร (บาท) — เว้นว่าง = เป็นแบนเนอร์อย่างเดียว ลูกค้าสั่งไม่ได้</span><input id="pPrice" value="${esc(e.price ?? '')}" inputmode="numeric" placeholder="เช่น 89"></label>
       <div class="grid2">
         <label class="field" style="margin:0"><span>เริ่มวันที่</span><input type="date" id="pStart" value="${dateIn(e.starts_at)}"></label>
         <label class="field" style="margin:0"><span>ถึงวันที่</span><input type="date" id="pEnd" value="${dateIn(e.ends_at)}"></label>
       </div>
       <div style="font-size:12.5px;color:var(--muted);margin-top:6px">เว้นวันที่ว่าง = แสดงตลอดจนกว่าจะปิดเอง</div>
-      <label class="check"><input type="checkbox" id="pActive" ${e.active ? 'checked' : ''}> เปิดแสดง${noun}นี้</label>
+      <label class="check"><input type="checkbox" id="pActive" ${e.active ? 'checked' : ''}> เปิดแสดงโปรนี้</label>
     </div>
     <div class="err" id="editErr"></div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-      <button class="btn btn-red" style="min-height:54px" data-save-promo>บันทึก${noun}</button>
-      ${e.id ? `<button class="btn btn-ghost" style="color:var(--red-ink)" data-del-promo>ลบ${noun}นี้</button>` : ''}
+      <button class="btn btn-red" style="min-height:54px" data-save-promo>บันทึกโปรโมชั่น</button>
+      ${e.id ? `<button class="btn btn-ghost" style="color:var(--red-ink)" data-del-promo>ลบโปรโมชั่นนี้</button>` : ''}
     </div>`;
   $('promoImgInput').onchange = async ev => {
     const f = ev.target.files[0]; if (!f) return;
@@ -767,75 +767,29 @@ function renderPromoEditor(){
 function collectPromoForm(){
   const e = editing, v = id => $(id).value.trim();
   e.title = v('pTitle'); e.detail = v('pDetail');
-  e.price = (e.kind === 'announce' || v('pPrice') === '') ? null : parseInt(v('pPrice'), 10);
-  if (e.kind === 'announce') e.detail = '';
+  e.price = v('pPrice') === '' ? null : parseInt(v('pPrice'), 10);
   e.starts_at = dateOut(v('pStart'), false); e.ends_at = dateOut(v('pEnd'), true);
   e.active = $('pActive').checked;
 }
 async function savePromo(btn){
   collectPromoForm();
   const e = editing, err = m => { $('editErr').textContent = m; };
-  if (!e.title) return err(e.kind === 'announce' ? 'ใส่ชื่อประกาศก่อนนะ' : 'ใส่หัวข้อโปรโมชั่นก่อนนะ');
-  if (e.kind === 'announce' && !pendingImage && !e.image_url) return err('ประกาศต้องมีรูป (รูปแนวนอน 5:2) เพราะจะขึ้นเป็นภาพสไลด์อย่างเดียว');
+  if (!e.title) return err('ใส่หัวข้อโปรโมชั่นก่อนนะ');
   if (e.price != null && !(e.price > 0)) return err('ราคาโปรต้องมากกว่า 0 หรือเว้นว่าง');
   if (e.starts_at && e.ends_at && new Date(e.ends_at) < new Date(e.starts_at)) return err('วันสิ้นสุดต้องอยู่หลังวันเริ่ม');
-  if (e.kind !== 'announce' && !pendingImage && !e.image_url && !confirm('ยังไม่มีรูปแบนเนอร์ โปรนี้จะไม่ขึ้นในสไลด์ด้านบน (ขึ้นเฉพาะในหมวดโปรโมชั่น)\nบันทึกต่อไหม?')) return;
+  if (!pendingImage && !e.image_url && !confirm('ยังไม่มีรูปแบนเนอร์ โปรนี้จะไม่ขึ้นในสไลด์ด้านบน (ขึ้นเฉพาะในหมวดโปรโมชั่น)\nบันทึกต่อไหม?')) return;
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   try {
     if (pendingImage) e.image_url = await uploadImage(pendingImage, 'promo');
-    const row = { title: e.title, detail: e.detail, image_url: e.image_url || null, price: e.price, starts_at: e.starts_at, ends_at: e.ends_at, active: !!e.active, sort: e.sort || 0, kind: e.kind === 'announce' ? 'announce' : 'promo' };
+    const row = { title: e.title, detail: e.detail, image_url: e.image_url || null, price: e.price, starts_at: e.starts_at, ends_at: e.ends_at, active: !!e.active, sort: e.sort || 0 };
     const { error } = e.id ? await sb.from('promotions').update(row).eq('id', e.id) : await sb.from('promotions').insert(row);
     if (error) throw error;
     await loadPromos(); renderPromos(); $('detailOverlay').classList.remove('show');
-    toast(e.kind === 'announce' ? 'บันทึกประกาศแล้ว' : 'บันทึกโปรโมชั่นแล้ว');
-  } catch (x){ console.warn(x); err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); btn.disabled = false; btn.textContent = e.kind === 'announce' ? 'บันทึกประกาศ' : 'บันทึกโปรโมชั่น'; }
-}
-let lineCfg = null;
-async function loadLineCfg(){
-  try { const { data, error } = await sb.rpc('kt_line_cfg_status'); if (error) throw error; lineCfg = data || {}; }
-  catch (e){ lineCfg = { error: true }; }
-  const on = lineCfg && lineCfg.has_token && lineCfg.notify_customers;
-  $('lineDot').classList.toggle('on', !!on);
-  return lineCfg;
-}
-async function openLineSettings(){
-  const c = await loadLineCfg();
-  $('detailSheet').dataset.id = '';
-  $('detailSheet').innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div class="room" style="font-size:22px">แจ้งลูกค้าทาง LINE</div>
-      <button class="icon-btn" data-close aria-label="ปิด">✕</button>
-    </div>
-    <div class="box">
-      <div style="font-size:14px;line-height:1.6">เมื่อกด <b>ส่งสำเร็จ</b> ระบบจะส่งข้อความหาลูกค้าที่สั่งผ่าน LINE ทันที:</div>
-      <div style="margin-top:10px;background:#F2FBF4;border:1px solid #CDEBD5;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;white-space:pre-line">🛵 ส่งถึงแล้วครับ!
-ออเดอร์ ORD-XXXXXX ถึงห้อง 512 เรียบร้อย
-ขอบคุณที่อุดหนุนไก่แหกปากนะครับ 🍗
-
-ถ้ายังไม่ได้รับของ ทักแชทนี้ได้เลยครับ</div>
-      <div style="margin-top:12px;font-size:14px">สถานะ: ${c.error ? '⚠️ โหลดไม่ได้' : c.has_token ? (c.notify_customers ? '✅ เปิดใช้งาน' : '⏸ ปิดอยู่') : '❌ ยังไม่ได้ใส่ token'}</div>
-      <label class="check"><input type="checkbox" id="lnOn" ${c.notify_customers !== false ? 'checked' : ''}> ส่งข้อความหาลูกค้าเมื่อกดส่งสำเร็จ</label>
-      <label class="field"><span>Channel access token (LINE OA ของร้าน)</span><input id="lnToken" type="password" autocomplete="off" placeholder="${c.has_token ? 'ตั้งไว้แล้ว — เว้นว่างถ้าไม่เปลี่ยน' : 'วาง token ที่นี่'}"></label>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:700">หา token ที่ไหน</summary>
-        <p style="margin-top:6px;font-size:12.5px;line-height:1.6">developers.line.biz → Provider <b>ไก่แหกปาก</b> → ช่อง <b>ไก่แหกปาก (Messaging API)</b> → แท็บ <b>Messaging API</b> → เลื่อนล่างสุด <b>Channel access token (long-lived)</b> → กด Copy แล้ววางช่องด้านบน<br>
-        • ส่งได้เฉพาะลูกค้าที่สั่งผ่าน LINE และยังเป็นเพื่อนกับ OA<br>• ข้อความนับรวมโควตาข้อความรายเดือนของ LINE OA</p></details>
-    </div>
-    <div class="err" id="editErr"></div>
-    <button class="btn btn-red" style="width:100%;min-height:54px;margin-top:6px" data-save-line>บันทึก</button>`;
-  $('detailOverlay').classList.add('show');
-}
-async function saveLineSettings(btn){
-  const err = m => { $('editErr').textContent = m; };
-  btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
-  const { error } = await sb.rpc('kt_line_notify_set', { p_token: $('lnToken').value, p_on: $('lnOn').checked });
-  btn.disabled = false; btn.textContent = 'บันทึก';
-  if (error) return err('บันทึกไม่สำเร็จ: ' + (error.message || ''));
-  await loadLineCfg();
-  if ($('lnOn').checked && !lineCfg.has_token) return err('บันทึกแล้ว แต่ยังไม่มี token — ใส่ token ก่อนถึงจะส่งได้');
-  $('detailOverlay').classList.remove('show'); toast('บันทึกการแจ้งลูกค้าทาง LINE แล้ว');
+    toast('บันทึกโปรโมชั่นแล้ว');
+  } catch (x){ console.warn(x); err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); btn.disabled = false; btn.textContent = 'บันทึกโปรโมชั่น'; }
 }
 async function deletePromo(){
-  if (!confirm(`ลบ${editing.kind === 'announce' ? 'ประกาศ' : 'โปรโมชั่น'} “${editing.title}”?`)) return;
+  if (!confirm(`ลบโปรโมชั่น “${editing.title}”?`)) return;
   const { error } = await sb.from('promotions').delete().eq('id', editing.id);
   if (error){ toast('ลบไม่สำเร็จ'); return; }
   await loadPromos(); renderPromos(); $('detailOverlay').classList.remove('show'); toast('ลบโปรโมชั่นแล้ว');
@@ -844,7 +798,7 @@ async function deletePromo(){
 // ---------------- ปุ่มต่าง ๆ ในหน้าต่างแก้ไข ----------------
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
-  if (t.hasAttribute('data-new-menu')) return openMenuEditor(null);
+  if (t.hasAttribute('data-new-menu')) return openMenuEditor(null, t.dataset.newMenu);
   if (t.dataset.editMenu) return openMenuEditor(t.dataset.editMenu);
   if (t.dataset.moveMenu) return moveMenu(+t.dataset.moveMenu, +t.dataset.dir);
   if (t.dataset.type){ collectMenuForm(); editing.type = t.dataset.type; return renderMenuEditor(); }
@@ -854,9 +808,7 @@ document.addEventListener('click', async ev => {
   if (t.dataset.delSauce){ collectMenuForm(); editing.sauces.splice(+t.dataset.delSauce, 1); return renderMenuEditor(); }
   if (t.hasAttribute('data-save-menu')) return saveMenu(t);
   if (t.hasAttribute('data-del-menu')) return deleteMenu();
-  if (t.hasAttribute('data-new-promo')) return openPromoEditor(null, 'promo');
-  if (t.hasAttribute('data-new-announce')) return openPromoEditor(null, 'announce');
-  if (t.dataset.promoKind){ collectPromoForm(); editing.kind = t.dataset.promoKind; return renderPromoEditor(); }
+  if (t.hasAttribute('data-new-promo')) return openPromoEditor(null);
   if (t.dataset.editPromo) return openPromoEditor(t.dataset.editPromo);
   if (t.hasAttribute('data-save-promo')) return savePromo(t);
   if (t.hasAttribute('data-del-promo')) return deletePromo();
@@ -909,8 +861,6 @@ document.addEventListener('click', async e => {
     if (error){ toast('บันทึกไม่สำเร็จ'); return; }
     m.sold_out = !m.sold_out; renderMenu(); toast(m.sold_out ? `${m.name} → หมด` : `${m.name} → เปิดขาย`); return;
   }
-  if (t.id === 'lineBtn') return openLineSettings();
-  if (t.hasAttribute('data-save-line')) return saveLineSettings(t);
   if (t.id === 'openToggle'){
     const next = !shopOpen;
     if (!next && !confirm('ปิดรับออเดอร์ชั่วคราว?')) return;
