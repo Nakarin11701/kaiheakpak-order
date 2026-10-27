@@ -102,6 +102,12 @@
   .m-move button{ width:34px; height:24px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:11px; color:var(--muted); }
   .m-move button:disabled{ opacity:.3; }
   .m-sub .pill{ margin-right:4px; }
+  .m-sec{ margin-bottom:18px; }
+  .m-sec-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 4px 8px; }
+  .m-sec-h b{ font-size:18px; }
+  .m-sec-n{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .m-sec-add{ min-height:38px; padding:0 12px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-weight:700; font-size:13px; color:var(--red-ink); white-space:nowrap; }
+  .m-sec-empty{ background:#fff; border:2px dashed var(--line); border-radius:16px; padding:16px; text-align:center; color:var(--muted); font-size:13.5px; }
   .pill.drink{ background:#E3F0FF; color:#1D4E89; }
   .pill.snack{ background:#FFF0C2; color:#6B4A00; }
   .seg{ grid-template-columns:repeat(3,1fr) !important; }
@@ -532,34 +538,46 @@ async function loadPromos(){
 }
 
 // ---------------- เมนู: รายการ ----------------
-function renderMenu(){
-  const rows = menu.map((m, i) => {
-    const price = (m.type === 'snack' || (m.type === 'drink' && (m.sizes || []).length))
-      ? (m.sizes || []).map(z => `${esc(z.label.split(' (')[0])} ฿${esc(z.price)}`).join(' · ')
-      : baht(m.price);
-    const tags = [m.type === 'drink' ? '<span class="pill drink">เครื่องดื่ม</span>' : m.type === 'snack' ? '<span class="pill snack">ทานเล่น</span>' : '',!m.active ? '<span class="pill cancel">ซ่อนอยู่</span>' : '', m.sold_out ? '<span class="pill wait">หมด</span>' : ''].join('');
-    return `<div class="m-item ${m.sold_out || !m.active ? 'off' : ''}">
-      <button class="m-open" data-edit-menu="${esc(m.id)}" aria-label="แก้ไข ${esc(m.name)}">
-        ${imgOf(m) ? `<img src="${esc(imgOf(m))}" alt="">` : `<div class="ph"></div>`}
-        <div style="flex:1;min-width:0;text-align:left">
-          <div class="m-name">${esc(m.name)}</div>
-          <div class="m-sub">${tags}${price}</div>
-        </div>
-      </button>
-      <div class="m-move">
-        <button data-move-menu="${i}" data-dir="-1" aria-label="เลื่อนขึ้น" ${i === 0 ? 'disabled' : ''}>▲</button>
-        <button data-move-menu="${i}" data-dir="1" aria-label="เลื่อนลง" ${i === menu.length - 1 ? 'disabled' : ''}>▼</button>
+const MENU_SECTIONS = [
+  { type: 'rice',  title: 'เมนูข้าว',   add: '+ เพิ่มเมนูข้าว' },
+  { type: 'snack', title: 'ของทานเล่น', add: '+ เพิ่มของทานเล่น' },
+  { type: 'drink', title: 'เครื่องดื่ม', add: '+ เพิ่มเครื่องดื่ม' },
+];
+function menuRow(m, first, last){
+  const price = (m.type === 'snack' || (m.type === 'drink' && (m.sizes || []).length))
+    ? (m.sizes || []).map(z => `${esc(z.label.split(' (')[0])} ฿${esc(z.price)}`).join(' · ')
+    : baht(m.price);
+  const tags = [!m.active ? '<span class="pill cancel">ซ่อนอยู่</span>' : '', m.sold_out ? '<span class="pill wait">หมด</span>' : ''].join('');
+  return `<div class="m-item ${m.sold_out || !m.active ? 'off' : ''}">
+    <button class="m-open" data-edit-menu="${esc(m.id)}" aria-label="แก้ไข ${esc(m.name)}">
+      ${imgOf(m) ? `<img src="${esc(imgOf(m))}" alt="">` : `<div class="ph"></div>`}
+      <div style="flex:1;min-width:0;text-align:left">
+        <div class="m-name">${esc(m.name)}</div>
+        <div class="m-sub">${tags}${price}</div>
       </div>
-      <button class="sw-btn" data-sold="${esc(m.id)}" aria-label="เปิดขาย ${esc(m.name)}" aria-pressed="${!m.sold_out}"><span class="sw ${m.sold_out ? '' : 'on'}"></span></button>
-    </div>`;
+    </button>
+    <div class="m-move">
+      <button data-move-menu="${esc(m.id)}" data-dir="-1" aria-label="เลื่อนขึ้น" ${first ? 'disabled' : ''}>▲</button>
+      <button data-move-menu="${esc(m.id)}" data-dir="1" aria-label="เลื่อนลง" ${last ? 'disabled' : ''}>▼</button>
+    </div>
+    <button class="sw-btn" data-sold="${esc(m.id)}" aria-label="เปิดขาย ${esc(m.name)}" aria-pressed="${!m.sold_out}"><span class="sw ${m.sold_out ? '' : 'on'}"></span></button>
+  </div>`;
+}
+function renderMenu(){
+  const sections = MENU_SECTIONS.map(sec => {
+    const list = menu.filter(m => (m.type || 'rice') === sec.type);
+    const onSale = list.filter(m => m.active && !m.sold_out).length;
+    return `<section class="m-sec">
+      <div class="m-sec-h">
+        <div><b class="k">${sec.title}</b> <span class="m-sec-n">${list.length} เมนู${list.length ? ` · ขายอยู่ ${onSale}` : ''}</span></div>
+        <button class="m-sec-add" data-new-menu="${sec.type}">${sec.add}</button>
+      </div>
+      ${list.length ? list.map((m, i) => menuRow(m, i === 0, i === list.length - 1)).join('') : `<div class="m-sec-empty">ยังไม่มี${sec.title}</div>`}
+    </section>`;
   }).join('');
   $('menuView').innerHTML = `
-    <div class="grid2" style="margin:0 0 10px">
-      <button class="btn btn-red" data-new-menu>+ เพิ่มเมนูอาหาร</button>
-      <button class="btn btn-ghost" data-new-menu="drink">+ เพิ่มเครื่องดื่ม</button>
-    </div>
-    <div style="font-size:13px;color:var(--muted);margin:2px 4px 10px">แตะเมนูเพื่อแก้ไข · สวิตช์ = เปิดขาย/หมด · ▲▼ = ลำดับในหน้าลูกค้า</div>
-    ${rows || '<div class="empty">ยังไม่มีเมนู</div>'}`;
+    <div style="font-size:13px;color:var(--muted);margin:2px 4px 10px">แตะเมนูเพื่อแก้ไข · สวิตช์ = เปิดขาย/หมด · ▲▼ = ลำดับในหมวด</div>
+    ${sections}`;
 }
 
 // ---------------- เมนู: หน้าต่างแก้ไข ----------------
@@ -570,6 +588,7 @@ function openMenuEditor(id, presetType){
     no_veggie: false, egg_price: 9, sizes: [{ key: 'M', label: 'ไซส์ M', price: 39 }], sauces: [{ key: 'ketchup', label: 'ซอสมะเขือเทศ', extra: 0 }],
     sort: (menu.reduce((s, x) => Math.max(s, x.sort || 0), 0) + 1)
   };
+  if (!m && presetType === 'snack'){ editing.type = 'snack'; editing.price = null; }
   if (!m && presetType === 'drink'){ editing.type = 'drink'; editing.price = 20; editing.sizes = []; editing.sauces = []; }
   if (!editing.sizes || !editing.sizes.length) editing.sizes = [{ key: newKey('s'), label: '', price: 0 }];
   if (!editing.sauces) editing.sauces = [];
@@ -689,12 +708,16 @@ async function deleteMenu(){
   if (error){ toast('ลบไม่สำเร็จ'); return; }
   await loadMenu(); renderMenu(); $('detailOverlay').classList.remove('show'); toast('ลบเมนูแล้ว');
 }
-async function moveMenu(i, dir){
-  const j = i + dir; if (j < 0 || j >= menu.length) return;
+async function moveMenu(id, dir){
+  const i = menu.findIndex(m => m.id === id); if (i < 0) return;
+  const type = menu[i].type || 'rice';
+  let j = i + dir;
+  while (j >= 0 && j < menu.length && (menu[j].type || 'rice') !== type) j += dir;   // ข้ามไปเมนูถัดไปในหมวดเดียวกัน
+  if (j < 0 || j >= menu.length) return;
   [menu[i], menu[j]] = [menu[j], menu[i]];
-  renderMenu();
   const updates = menu.map((m, k) => ({ id: m.id, sort: k + 1 })).filter((u, k) => menu[k].sort !== u.sort);
   menu.forEach((m, k) => m.sort = k + 1);
+  renderMenu();
   for (const u of updates){ const { error } = await sb.from('menu_items').update({ sort: u.sort }).eq('id', u.id); if (error){ toast('บันทึกลำดับไม่สำเร็จ'); break; } }
 }
 
@@ -708,28 +731,39 @@ function promoState(p){
   if (p.ends_at && new Date(p.ends_at) <= now) return ['cancel', 'หมดเวลาแล้ว'];
   return ['paid', 'กำลังแสดง'];
 }
+function promoCard(p){
+  const [cls, label] = promoState(p);
+  const when = (p.starts_at || p.ends_at) ? `${p.starts_at ? timeDate(p.starts_at) : 'ตอนนี้'} – ${p.ends_at ? timeDate(p.ends_at) : 'ไม่มีกำหนด'}` : 'แสดงตลอด';
+  return `<button class="promo-card" data-edit-promo="${esc(p.id)}">
+    ${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="promo-ph">ยังไม่มีรูป</div>'}
+    <div class="promo-body">
+      <div style="display:flex;align-items:center;gap:8px"><b class="k" style="font-size:16px;flex:1">${esc(p.title)}</b><span class="pill ${cls}">${label}</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:3px">${p.price != null ? `ลูกค้าสั่งได้ ${baht(p.price)}` : 'โชว์เป็นภาพด้านบนอย่างเดียว'} · ${when}</div>
+    </div>
+  </button>`;
+}
 function renderPromos(){
-  const rows = promos.map(p => {
-    const [cls, label] = promoState(p);
-    const when = (p.starts_at || p.ends_at) ? `${p.starts_at ? timeDate(p.starts_at) : 'ตอนนี้'} – ${p.ends_at ? timeDate(p.ends_at) : 'ไม่มีกำหนด'}` : 'แสดงตลอด';
-    return `<button class="promo-card" data-edit-promo="${esc(p.id)}">
-      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="promo-ph">ยังไม่มีรูปแบนเนอร์</div>'}
-      <div class="promo-body">
-        <div style="display:flex;align-items:center;gap:8px"><b class="k" style="font-size:16px;flex:1">${esc(p.title)}</b><span class="pill ${cls}">${label}</span></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px">${p.price != null ? `สั่งได้ ${baht(p.price)}` : 'แบนเนอร์อย่างเดียว (สั่งไม่ได้)'} · ${when}</div>
-      </div>
-    </button>`;
-  }).join('');
+  const posters = promos.filter(p => p.price == null), deals = promos.filter(p => p.price != null);
   $('promoView').innerHTML = `
-    <button class="btn btn-red" style="width:100%;margin-bottom:10px" data-new-promo>+ เพิ่มโปรโมชั่น</button>
-    <div style="font-size:13px;color:var(--muted);margin:2px 4px 10px">โปรที่กำลังแสดงจะขึ้นเป็น<b>ภาพสไลด์ด้านบน</b>และในหมวด<b>“โปรโมชั่น”</b>ของหน้าลูกค้า</div>
-    ${rows || '<div class="empty">ยังไม่มีโปรโมชั่น</div>'}`;
+    <section class="m-sec">
+      <div class="m-sec-h"><div><b class="k">โปสเตอร์ / ประกาศ</b> <span class="m-sec-n">${posters.length} รายการ</span></div>
+        <button class="m-sec-add" data-new-promo="poster">+ เพิ่มโปสเตอร์</button></div>
+      <div style="font-size:12.5px;color:var(--muted);margin:0 4px 8px">เช่น เมนูใหม่เร็วๆ นี้ · วันหยุดร้าน — ขึ้นเป็นภาพสไลด์ด้านบนอย่างเดียว ไม่อยู่ในหมวดโปรโมชั่น</div>
+      ${posters.map(promoCard).join('') || '<div class="m-sec-empty">ยังไม่มีโปสเตอร์</div>'}
+    </section>
+    <section class="m-sec">
+      <div class="m-sec-h"><div><b class="k">โปรโมชั่น</b> <span class="m-sec-n">${deals.length} รายการ</span></div>
+        <button class="m-sec-add" data-new-promo="promo">+ เพิ่มโปรโมชั่น</button></div>
+      <div style="font-size:12.5px;color:var(--muted);margin:0 4px 8px">มีราคา ลูกค้ากดสั่งได้ — ขึ้นทั้งในสไลด์ด้านบนและในหมวด “โปรโมชั่น”</div>
+      ${deals.map(promoCard).join('') || '<div class="m-sec-empty">ยังไม่มีโปรโมชั่น</div>'}
+    </section>`;
 }
 const timeDate = ts => new Date(ts).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-function openPromoEditor(id){
+function openPromoEditor(id, kind){
   const p = id ? promos.find(x => x.id === id) : null;
   editing = p ? { ...p } : { id: null, title: '', detail: '', image_url: null, price: null, starts_at: null, ends_at: null, active: true,
                              sort: promos.reduce((s, x) => Math.max(s, x.sort || 0), 0) + 1 };
+  editing.kind = p ? (p.price == null ? 'poster' : 'promo') : (kind || 'promo');
   pendingImage = null; renderPromoEditor(); $('detailOverlay').classList.add('show');
 }
 function renderPromoEditor(){
@@ -737,27 +771,32 @@ function renderPromoEditor(){
   $('detailSheet').dataset.id = '';
   $('detailSheet').innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div class="room" style="font-size:22px">${e.id ? 'แก้ไขโปรโมชั่น' : 'เพิ่มโปรโมชั่น'}</div>
+      <div class="room" style="font-size:22px">${e.id ? 'แก้ไข' : 'เพิ่ม'}${e.kind === 'poster' ? 'โปสเตอร์' : 'โปรโมชั่น'}</div>
       <button class="icon-btn" data-close aria-label="ปิด">✕</button>
     </div>
     <div class="box">
-      <label class="img-pick wide">${img ? `<img src="${esc(img)}" alt="">` : '<span>+ เพิ่มรูปแบนเนอร์</span>'}
+      <div class="seg" style="grid-template-columns:1fr 1fr !important;margin-bottom:12px">
+        <button class="${e.kind === 'poster' ? 'on' : ''}" data-pkind="poster">โปสเตอร์ / ประกาศ</button>
+        <button class="${e.kind === 'promo' ? 'on' : ''}" data-pkind="promo">โปรโมชั่น (สั่งได้)</button>
+      </div>
+      <label class="img-pick wide">${img ? `<img src="${esc(img)}" alt="">` : '<span>+ เพิ่มรูป</span>'}
         <input type="file" accept="image/*" id="promoImgInput" hidden></label>
       <div style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center">รูปแนวนอน สัดส่วนประมาณ 5:2 (เช่น 1200×480) จะพอดีแถบด้านบน</div>
-      <label class="field"><span>หัวข้อโปรโมชั่น</span><input id="pTitle" value="${esc(e.title)}" placeholder="เช่น เซ็ตอิ่มคุ้ม ไก่ + ฟรายส์"></label>
+      <label class="field"><span>${e.kind === 'poster' ? 'ชื่อโปสเตอร์ (ไว้ดูในหลังร้าน)' : 'หัวข้อโปรโมชั่น'}</span><input id="pTitle" value="${esc(e.title)}" placeholder="${e.kind === 'poster' ? 'เช่น เมนูใหม่เร็วๆ นี้' : 'เช่น เซ็ตอิ่มคุ้ม ไก่ + ฟรายส์'}"></label>
+      ${e.kind === 'promo' ? `
       <label class="field"><span>รายละเอียด</span><input id="pDetail" value="${esc(e.detail)}" placeholder="เช่น ข้าวไก่กรอบ 1 + เฟรนช์ฟรายส์ M"></label>
-      <label class="field"><span>ราคาโปร (บาท) — เว้นว่าง = เป็นแบนเนอร์อย่างเดียว ลูกค้าสั่งไม่ได้</span><input id="pPrice" value="${esc(e.price ?? '')}" inputmode="numeric" placeholder="เช่น 89"></label>
+      <label class="field"><span>ราคาโปร (บาท)</span><input id="pPrice" value="${Number.isFinite(e.price) ? e.price : ''}" inputmode="numeric" placeholder="เช่น 89"></label>` : ''}
       <div class="grid2">
         <label class="field" style="margin:0"><span>เริ่มวันที่</span><input type="date" id="pStart" value="${dateIn(e.starts_at)}"></label>
         <label class="field" style="margin:0"><span>ถึงวันที่</span><input type="date" id="pEnd" value="${dateIn(e.ends_at)}"></label>
       </div>
       <div style="font-size:12.5px;color:var(--muted);margin-top:6px">เว้นวันที่ว่าง = แสดงตลอดจนกว่าจะปิดเอง</div>
-      <label class="check"><input type="checkbox" id="pActive" ${e.active ? 'checked' : ''}> เปิดแสดงโปรนี้</label>
+      <label class="check"><input type="checkbox" id="pActive" ${e.active ? 'checked' : ''}> เปิดแสดง</label>
     </div>
     <div class="err" id="editErr"></div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-      <button class="btn btn-red" style="min-height:54px" data-save-promo>บันทึกโปรโมชั่น</button>
-      ${e.id ? `<button class="btn btn-ghost" style="color:var(--red-ink)" data-del-promo>ลบโปรโมชั่นนี้</button>` : ''}
+      <button class="btn btn-red" style="min-height:54px" data-save-promo>บันทึก</button>
+      ${e.id ? `<button class="btn btn-ghost" style="color:var(--red-ink)" data-del-promo>ลบรายการนี้</button>` : ''}
     </div>`;
   $('promoImgInput').onchange = async ev => {
     const f = ev.target.files[0]; if (!f) return;
@@ -766,18 +805,20 @@ function renderPromoEditor(){
 }
 function collectPromoForm(){
   const e = editing, v = id => $(id).value.trim();
-  e.title = v('pTitle'); e.detail = v('pDetail');
-  e.price = v('pPrice') === '' ? null : parseInt(v('pPrice'), 10);
+  e.title = v('pTitle');
+  if (e.kind === 'poster'){ e.price = null; }
+  else { e.detail = v('pDetail'); e.price = v('pPrice') === '' ? NaN : parseInt(v('pPrice'), 10); }
   e.starts_at = dateOut(v('pStart'), false); e.ends_at = dateOut(v('pEnd'), true);
   e.active = $('pActive').checked;
 }
 async function savePromo(btn){
   collectPromoForm();
   const e = editing, err = m => { $('editErr').textContent = m; };
-  if (!e.title) return err('ใส่หัวข้อโปรโมชั่นก่อนนะ');
-  if (e.price != null && !(e.price > 0)) return err('ราคาโปรต้องมากกว่า 0 หรือเว้นว่าง');
+  if (!e.title) return err('ใส่ชื่อก่อนนะ');
+  if (e.kind === 'promo' && !(e.price > 0)) return err('ใส่ราคาโปรให้ถูกต้อง (ถ้าไม่มีราคา เลือก “โปสเตอร์ / ประกาศ”)');
+  if (e.kind === 'poster' && !pendingImage && !e.image_url) return err('โปสเตอร์ต้องมีรูป');
   if (e.starts_at && e.ends_at && new Date(e.ends_at) < new Date(e.starts_at)) return err('วันสิ้นสุดต้องอยู่หลังวันเริ่ม');
-  if (!pendingImage && !e.image_url && !confirm('ยังไม่มีรูปแบนเนอร์ โปรนี้จะไม่ขึ้นในสไลด์ด้านบน (ขึ้นเฉพาะในหมวดโปรโมชั่น)\nบันทึกต่อไหม?')) return;
+  if (e.kind === 'promo' && !pendingImage && !e.image_url && !confirm('ยังไม่มีรูป โปรนี้จะไม่ขึ้นในสไลด์ด้านบน (ขึ้นเฉพาะในหมวดโปรโมชั่น)\nบันทึกต่อไหม?')) return;
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   try {
     if (pendingImage) e.image_url = await uploadImage(pendingImage, 'promo');
@@ -800,7 +841,7 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   if (t.hasAttribute('data-new-menu')) return openMenuEditor(null, t.dataset.newMenu);
   if (t.dataset.editMenu) return openMenuEditor(t.dataset.editMenu);
-  if (t.dataset.moveMenu) return moveMenu(+t.dataset.moveMenu, +t.dataset.dir);
+  if (t.dataset.moveMenu) return moveMenu(t.dataset.moveMenu, +t.dataset.dir);
   if (t.dataset.type){ collectMenuForm(); editing.type = t.dataset.type; return renderMenuEditor(); }
   if (t.hasAttribute('data-add-size')){ collectMenuForm(); editing.sizes.push({ key: newKey('s'), label: '', price: 0 }); return renderMenuEditor(); }
   if (t.hasAttribute('data-add-sauce')){ collectMenuForm(); editing.sauces.push({ key: newKey('c'), label: '', extra: 0 }); return renderMenuEditor(); }
@@ -808,7 +849,8 @@ document.addEventListener('click', async ev => {
   if (t.dataset.delSauce){ collectMenuForm(); editing.sauces.splice(+t.dataset.delSauce, 1); return renderMenuEditor(); }
   if (t.hasAttribute('data-save-menu')) return saveMenu(t);
   if (t.hasAttribute('data-del-menu')) return deleteMenu();
-  if (t.hasAttribute('data-new-promo')) return openPromoEditor(null);
+  if (t.hasAttribute('data-new-promo')) return openPromoEditor(null, t.dataset.newPromo);
+  if (t.dataset.pkind){ collectPromoForm(); editing.kind = t.dataset.pkind; if (editing.kind === 'promo' && editing.price == null) editing.price = NaN; return renderPromoEditor(); }
   if (t.dataset.editPromo) return openPromoEditor(t.dataset.editPromo);
   if (t.hasAttribute('data-save-promo')) return savePromo(t);
   if (t.hasAttribute('data-del-promo')) return deletePromo();

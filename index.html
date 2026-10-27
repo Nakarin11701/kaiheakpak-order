@@ -629,8 +629,10 @@ function renderSlides(){
   const promoSlides = PROMOS.filter(p => p.img);
   const total = 1 + promoSlides.length;
   $('slides').innerHTML = `<div class="slide"><img src="${SHOP_BANNER}" alt="ไก่แหกปาก"></div>` +
-    promoSlides.map(p => `<button class="slide" data-item="${esc(p.id)}" aria-label="โปรโมชั่น ${esc(p.name)}">
-      <img src="${esc(p.img)}" alt="">${p.name ? `<span class="cap">${esc(p.name)}${p.orderable ? ' · ' + baht(p.price) : ''}</span>` : ''}</button>`).join('');
+    promoSlides.map(p => p.orderable
+      ? `<button class="slide" data-item="${esc(p.id)}" aria-label="โปรโมชั่น ${esc(p.name)} ${esc(baht(p.price))}">
+      <img src="${esc(p.img)}" alt=""><span class="cap">${esc(p.name)} · ${baht(p.price)}</span></button>`
+      : `<div class="slide"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div>`).join('');
   const withImg = { length: total };
   $('dots').innerHTML = total > 1 ? Array.from({ length: total }, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('') : '';
   const box = $('slides');
@@ -659,14 +661,15 @@ function renderNotices(){
 }
 function renderMenu(){
   renderNotices();
-  if (cat === 'promo' && !PROMOS.length) cat = 'rice';
-  const counts = { promo: PROMOS.length, rice: MENU.filter(m => m.type === 'rice').length, snack: MENU.filter(m => m.type === 'snack').length, drink: MENU.filter(m => m.type === 'drink').length };
+  if (cat === 'promo' && !PROMOS.some(p => p.orderable)) cat = 'rice';
+  const ORDERABLE = PROMOS.filter(p => p.orderable);
+  const counts = { promo: ORDERABLE.length, rice: MENU.filter(m => m.type === 'rice').length, snack: MENU.filter(m => m.type === 'snack').length, drink: MENU.filter(m => m.type === 'drink').length };
   if (cat === 'drink' && !counts.drink) cat = 'rice';
   $('cats').innerHTML = [['promo','โปรโมชั่น'],['rice','เมนูข้าว'],['snack','ของทานเล่น'],['drink','เครื่องดื่ม']].filter(([k]) => counts[k] > 0 || k === 'rice' || k === 'snack').map(([k, t]) =>
     `<button class="cat ${cat === k ? 'on' : ''}" data-cat="${k}">${k === 'promo' ? '🔥 ' : k === 'drink' ? '🥤 ' : ''}${t} · ${counts[k]}</button>`).join('');
   const q = query.trim().toLowerCase();
   const hit = m => m.name.toLowerCase().includes(q) || m.description.toLowerCase().includes(q);
-  const promoHits = q ? PROMOS.filter(hit) : (cat === 'promo' ? PROMOS : []);
+  const promoHits = q ? ORDERABLE.filter(hit) : (cat === 'promo' ? ORDERABLE : []);
   const items = q ? MENU.filter(hit) : (cat === 'promo' ? [] : MENU.filter(m => m.type === cat));
   const promoHtml = promoHits.length ? `<div class="section-h">โปรโมชั่น <small>${promoHits.length} รายการ</small></div>` + promoHits.map(p => `
     <button class="pcard" data-item="${esc(p.id)}" aria-label="โปรโมชั่น ${esc(p.name)}${p.orderable ? ' ' + esc(baht(p.price)) : ''}">
