@@ -26180,5 +26180,258 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
 })();
 </script>
 
+<style id="kt-mob-v104">
+/* ══════════════════════════════════════════════════════════════════════
+   v104 · หน้าจอมือถือใหม่ (เฉพาะจอ ≤ 760px) — แนวเดียวกับ Recipe Note
+   ลำดับความสำคัญของตัวหนังสือ:  ตัวเลขหลัก 32 · หัวหน้า 24 · หัวการ์ด 18 · เนื้อหา 15 · รอง 13 · เล็กสุด 12.5
+   ใช้สีธีมเดิมทั้งหมด (ตัวแปร --text / --primary / --sk-card) เลยใช้ได้ทั้งโหมดกลางวัน-กลางคืน
+   ══════════════════════════════════════════════════════════════════════ */
+#kt-mh, .kt-mt { display:none; }
+@media (max-width:760px){
+  body.kt-m-on{ font-size:15px; line-height:1.5; -webkit-text-size-adjust:100%; }
+
+  /* ── หัวเว็บ: เหลือแค่ที่จำเป็น ── */
+  body.kt-m-on #kt-disp-btn{ display:none !important; }
+  body.kt-m-on .app-header #ktc-pill{
+    position:static !important; transform:none !important; opacity:1 !important; box-shadow:none !important;
+    max-width:118px; padding:7px 10px 7px 8px !important; font-size:12px !important; border-radius:999px;
+    background:var(--primary-soft) !important; border:1px solid var(--border2) !important; color:var(--text) !important;
+  }
+  body.kt-m-on .app-header #ktc-pill span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* ── หัวหน้าแต่ละแท็บ (แบบ "สูตรอาหารของฉัน") ── */
+  .kt-mt{ display:block; margin:4px 2px 16px; }
+  .kt-mt h1{ margin:0; font-size:24px; line-height:1.25; font-weight:800; letter-spacing:-.01em; color:var(--text); }
+  .kt-mt p{ margin:4px 0 0; font-size:14px; color:var(--text2); }
+
+  /* ── การ์ด / หัวการ์ด ── */
+  body.kt-m-on .section .card{ border-radius:20px !important; padding:16px !important; margin-bottom:14px !important; }
+  body.kt-m-on .section .card-title{ font-size:18px !important; font-weight:800 !important; line-height:1.3 !important; margin-bottom:12px !important; gap:8px; }
+  body.kt-m-on .section .card-title .btn{ font-size:13.5px !important; }
+  body.kt-m-on .section label{ font-size:13.5px; }
+  body.kt-m-on .section input, body.kt-m-on .section select, body.kt-m-on .section textarea{ font-size:16px !important; }
+  body.kt-m-on .section .btn{ min-height:42px; font-size:15px; border-radius:14px; }
+  body.kt-m-on .section .btn-sm{ min-height:36px; font-size:13.5px; }
+
+  /* ตัวหนังสือเล็กที่รู้ชื่อ → ไม่ต่ำกว่า 12.5px */
+  body.kt-m-on :is(.badge-chan,.kt-o-q,.kt-ch-sub,.kt-kpi-lbl,.kt-kpi-sub,.kt-lg,.kt-led-type,.kt-row-sub,.kt-flow-l,.kt-flow-s,.kt-alert-s,.kt-alert-sub,.kt-carry-note){ font-size:12.5px !important; }
+  body.kt-m-on .kt-pu-form label{ font-size:13px !important; }
+  body.kt-m-on .kt-kpi-val, body.kt-m-on .kt-kpi .v{ font-size:24px !important; }
+
+  /* ── หน้าแรก ── */
+  body.kt-m-on #tab-home #kt-lh,
+  body.kt-m-on #tab-home .kt-hero-band,
+  body.kt-m-on #tab-home .kt-home-side > .card:has(#home-month){ display:none !important; }
+  body.kt-m-on #tab-home .kt-home-cols{ display:flex !important; flex-direction:column; gap:0; }
+  body.kt-m-on #tab-home .kt-home-side{ order:-1; display:block !important; }
+  body.kt-m-on #tab-home{ padding-top:6px; }
+
+  #kt-mh{ display:block; margin:0 0 6px; color:var(--text); }
+  #kt-mh .mh-greet{ display:flex; align-items:center; gap:14px; margin:6px 2px 18px; }
+  #kt-mh .mh-ava{ width:56px; height:56px; border-radius:18px; flex:none; overflow:hidden; display:grid; place-items:center;
+    background:var(--sk-card); box-shadow:var(--sk-sh); border:1px solid var(--border); }
+  #kt-mh .mh-ava img{ width:86%; height:86%; object-fit:contain; }
+  #kt-mh .mh-greet h1{ margin:0; font-size:24px; line-height:1.2; font-weight:800; }
+  #kt-mh .mh-greet p{ margin:3px 0 0; font-size:14px; color:var(--text2); }
+
+  #kt-mh .mh-hero{ position:relative; overflow:hidden; border-radius:24px; padding:20px 20px 18px; margin-bottom:14px;
+    background:var(--primary-grad, linear-gradient(120deg,var(--primary),var(--primary-dark))); color:#fff;
+    box-shadow:0 18px 36px -18px var(--primary); }
+  #kt-mh .mh-hero::after{ content:""; position:absolute; right:-40px; top:-50px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.12); }
+  #kt-mh .mh-k{ font-size:14px; font-weight:600; opacity:.9; }
+  #kt-mh .mh-v{ font-size:34px; line-height:1.15; font-weight:800; letter-spacing:-.02em; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+  #kt-mh .mh-s{ font-size:14px; opacity:.92; }
+  #kt-mh .mh-bar{ height:8px; border-radius:99px; background:rgba(255,255,255,.25); margin:14px 0 6px; overflow:hidden; }
+  #kt-mh .mh-bar i{ display:block; height:100%; border-radius:inherit; background:#fff; }
+  #kt-mh .mh-goal{ font-size:12.5px; opacity:.9; }
+  #kt-mh .mh-cta{ margin-top:16px; width:100%; min-height:50px; border:0; border-radius:16px; font:inherit; font-size:16px; font-weight:800;
+    background:#fff; color:var(--primary-dark,#4532D6); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; position:relative; z-index:1; }
+
+  #kt-mh .mh-cta svg{ width:20px; height:20px; flex:none; }
+  #kt-mh .mh-quick{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:22px; }
+  #kt-mh .qk{ display:flex; align-items:center; gap:10px; text-align:left; padding:14px 12px; border-radius:20px; border:1px solid var(--border);
+    background:var(--sk-card); color:var(--text); box-shadow:var(--sk-sh); font:inherit; cursor:pointer; min-width:0; position:relative; }
+  #kt-mh .qk .ic{ width:42px; height:42px; flex:none; border-radius:14px; display:grid; place-items:center; background:var(--primary-soft); color:var(--primary); }
+  #kt-mh .qk .ic svg{ width:22px; height:22px; }
+  #kt-mh .qk b{ display:block; font-size:15px; line-height:1.25; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #kt-mh .qk small{ display:block; font-size:12.5px; line-height:1.3; color:var(--text2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #kt-mh .qk .dot{ position:absolute; top:8px; right:8px; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:#E5484D; color:#fff;
+    font-size:12px; font-weight:800; display:grid; place-items:center; }
+
+  #kt-mh .mh-hd, .kt-mhd{ display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; }
+  #kt-mh .mh-hd h2{ margin:0; font-size:19px; font-weight:800; }
+  #kt-mh .mh-hd button{ border:0; background:none; color:var(--primary); font:inherit; font-size:14px; font-weight:700; padding:6px 2px; cursor:pointer; }
+  #kt-mh .mh-kpis{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:22px; }
+  #kt-mh .kp{ padding:14px; border-radius:20px; background:var(--sk-card); border:1px solid var(--border); box-shadow:var(--sk-sh); min-width:0; }
+  #kt-mh .kp .l{ font-size:13px; color:var(--text2); font-weight:600; }
+  #kt-mh .kp .v{ font-size:22px; font-weight:800; line-height:1.2; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #kt-mh .kp .s{ font-size:12.5px; color:var(--text3); margin-top:2px; }
+  #kt-mh .kp .v.pos{ color:#22B07D; } #kt-mh .kp .v.neg{ color:#E5484D; }
+
+  /* รายการออร์เดอร์ล่าสุด อ่านง่ายขึ้น */
+  body.kt-m-on #home-recent > *{ padding-top:10px; padding-bottom:10px; }
+  body.kt-m-on #home-recent{ font-size:15px; }
+}
+</style>
+
+<script id="kt-mob-v104-js">
+(function () {
+  const MQ = window.matchMedia('(max-width:760px)');
+  const $ = id => document.getElementById(id);
+  const baht0 = n => '฿' + Math.round(+n || 0).toLocaleString('th-TH');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC = {
+    bag: SVG('<path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    cam: SVG('<path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>'),
+    box: SVG('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+    check: SVG('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="m8.5 12 2.3 2.3L15.5 9.5"/>'),
+    plus: SVG('<path d="M12 5v14M5 12h14"/>')
+  };
+
+  /* ── หัวหน้าแต่ละแท็บ ── */
+  const TITLES = {
+    summary: ['ภาพรวม', 'ยอดขาย กำไร และเงินที่หายไปในแต่ละช่วง'],
+    weekly: ['บิลทั้งหมด', 'ดู แก้ และค้นหาออเดอร์ที่จดไว้'],
+    purchases: ['รายจ่าย & เงินทุน', 'จดของที่ซื้อ ถ่ายรูปบิล ดูเงินคงเหลือ'],
+    menu: ['เมนู', 'รายการอาหาร ราคา และต้นทุน']
+  };
+  function pageTitle(tab) {
+    const t = TITLES[tab]; const sec = $('tab-' + tab);
+    if (!t || !sec || sec.querySelector(':scope > .kt-mt')) return;
+    const h = document.createElement('div'); h.className = 'kt-mt';
+    h.innerHTML = `<h1>${t[0]}</h1><p>${t[1]}</p>`;
+    sec.insertBefore(h, sec.firstChild);
+  }
+
+  /* ── หน้าแรกมือถือ ── */
+  function greet() {
+    const h = new Date().getHours();
+    return h < 11 ? 'สวัสดีตอนเช้า' : h < 16 ? 'สวัสดีตอนบ่าย' : h < 20 ? 'สวัสดีตอนเย็น' : 'สวัสดีตอนดึก';
+  }
+  function dateLine() {
+    const n = new Date();
+    const D = typeof KT_TH_DAYS !== 'undefined' ? KT_TH_DAYS : ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+    const M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    return 'วัน' + D[n.getDay()] + 'ที่ ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + String(n.getFullYear() + 543).slice(2);
+  }
+  function goalAmt() { try { return typeof ktGoGet === 'function' ? (+ktGoGet().sales || 0) : 0; } catch (e) { return 0; } }
+  function lowCount() { try { return typeof ktGoLowStock === 'function' ? ktGoLowStock().length : 0; } catch (e) { return 0; } }
+
+  function renderMobileHome() {
+    const home = $('tab-home'); if (!home) return;
+    let w = $('kt-mh');
+    if (!w) { w = document.createElement('div'); w.id = 'kt-mh'; home.insertBefore(w, home.firstChild); }
+    if (!MQ.matches) return;
+    let t = { bills: 0, sales: 0, net: 0, profit: 0 }, m = { bills: 0, sales: 0, net: 0, profit: 0, days: 0 };
+    try { t = ktStatsToday(); } catch (e) {}
+    try { m = ktStatsMonth(); } catch (e) {}
+    /* กำไรสุทธิ: ใช้ตัวเดียวกับหน้าภาพรวม (หักค่าโฆษณา/ต้นทุนแล้ว) ตัวเลขจะได้ตรงกันทุกหน้า */
+    try { const h = ktComputeHero(); if (h && isFinite(h.totalProfit)) m.profit = h.totalProfit; } catch (e) {}
+    const goal = goalAmt();
+    const pct = goal > 0 ? Math.min(100, Math.round(t.sales / goal * 100)) : 0;
+    const logo = (document.querySelector('.kt-brand-ring img') || {}).src || '';
+    const low = lowCount();
+    const MN = typeof KT_TH_MONTHS_FULL !== 'undefined' ? KT_TH_MONTHS_FULL[new Date().getMonth()] : 'เดือนนี้';
+    const avg = m.days ? m.sales / m.days : 0;
+    w.innerHTML = `
+      <div class="mh-greet">
+        <div class="mh-ava">${logo ? `<img src="${esc(logo)}" alt="">` : '🍗'}</div>
+        <div><h1>${greet()}</h1><p>${esc(dateLine())}</p></div>
+      </div>
+      <section class="mh-hero">
+        <div class="mh-k">ยอดขายวันนี้</div>
+        <div class="mh-v">${baht0(t.sales)}</div>
+        <div class="mh-s">${t.bills ? `${t.bills} บิล · กำไร ${baht0(t.profit)}` : 'ยังไม่มีบิล — เริ่มขายได้เลย'}</div>
+        ${goal > 0 ? `<div class="mh-bar"><i style="width:${pct}%"></i></div><div class="mh-goal">เป้าวันนี้ ${baht0(goal)} · ได้แล้ว ${pct}%</div>` : ''}
+        <button class="mh-cta" data-go="pos">${IC.plus} เปิดขายหน้าร้าน</button>
+      </section>
+      <div class="mh-quick">
+        <button class="qk" data-go="pos"><span class="ic">${IC.bag}</span><span style="min-width:0"><b>จดบิลขาย</b><small>หน้าร้าน · แอป</small></span></button>
+        <button class="qk" data-go="purchases" data-scan="1"><span class="ic">${IC.cam}</span><span style="min-width:0"><b>ถ่ายรูปบิล</b><small>จดรายจ่ายให้เอง</small></span></button>
+        <button class="qk" data-go="inventory"><span class="ic">${IC.box}</span><span style="min-width:0"><b>สต็อก</b><small>${low ? `ต้องซื้อ ${low} อย่าง` : 'ของครบ'}</small></span>${low ? `<span class="dot">${low}</span>` : ''}</button>
+        <button class="qk" data-go="close"><span class="ic">${IC.check}</span><span style="min-width:0"><b>ปิดงวด</b><small>เช็กลิสต์สิ้นเดือน</small></span></button>
+      </div>
+      <div class="mh-hd"><h2>${esc(MN)}</h2><button data-go="summary">ดูทั้งหมด →</button></div>
+      <div class="mh-kpis">
+        <div class="kp"><div class="l">ยอดขาย</div><div class="v">${baht0(m.sales)}</div><div class="s">${m.bills} บิล</div></div>
+        <div class="kp"><div class="l">กำไรสุทธิ</div><div class="v ${m.profit < 0 ? 'neg' : 'pos'}">${baht0(m.profit)}</div><div class="s">${m.sales ? Math.round(m.profit / m.sales * 100) + '% ของยอดขาย' : '—'}</div></div>
+        <div class="kp"><div class="l">รับเงินจริง</div><div class="v">${baht0(m.net)}</div><div class="s">หลังแอปหัก</div></div>
+        <div class="kp"><div class="l">เฉลี่ยต่อวัน</div><div class="v">${baht0(avg)}</div><div class="s">ขาย ${m.days} วัน</div></div>
+      </div>`;
+    w.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+      const go = b.dataset.go;
+      if (typeof switchTab === 'function') switchTab(go);
+      window.scrollTo(0, 0);
+      if (b.dataset.scan && typeof ktScanPick === 'function') setTimeout(() => { try { ktScanPick(); } catch (e) {} }, 250);
+    });
+  }
+  window.ktRenderMobileHome = renderMobileHome;
+
+  /* ── ตัวหนังสือที่เล็กกว่า 12px ในหน้าที่เปิดอยู่ → ขยายเป็น 12.5px (เฉพาะมือถือ) ── */
+  function bumpTiny(root) {
+    if (!MQ.matches || !root) return;
+    const els = root.querySelectorAll('*');
+    for (let i = 0; i < els.length && i < 4000; i++) {
+      const el = els[i];
+      if (el.dataset.ktFs || el.closest('svg,canvas,#kt-mh')) continue;
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs && fs < 12) { el.style.setProperty('font-size', '12.5px', 'important'); el.dataset.ktFs = '1'; }
+    }
+  }
+  let bumpT = 0;
+  const bumpSoon = () => { clearTimeout(bumpT); bumpT = setTimeout(() => bumpTiny(document.querySelector('.section.active') || $('tab-home')), 250); };
+
+  /* ── ปุ่มคลาวด์: ย้ายไปไว้บนหัวเว็บ ไม่ลอยทับเนื้อหา ── */
+  function placePill() {
+    const pill = $('ktc-pill'), hr = document.querySelector('.app-header .header-right');
+    if (!pill || !hr) return;
+    if (MQ.matches) { const add = hr.querySelector('.kt-add-btn'); if (pill.parentNode !== hr) hr.insertBefore(pill, add || hr.firstChild); }
+    else if (pill.parentNode === hr && window.innerWidth < 1024) document.body.appendChild(pill);
+  }
+
+  /* ── ฟอร์มรายจ่าย: พับไว้ก่อนบนมือถือ ── */
+  let foldDone = false;
+  function foldPurchase() {
+    if (foldDone || !MQ.matches) return;
+    const f = $('pu-form-fold'); if (f) { f.open = false; foldDone = true; }
+  }
+
+  function onTab(t) {
+    if (!MQ.matches) return;
+    pageTitle(t); placePill();
+    if (t === 'home') renderMobileHome();
+    if (t === 'purchases') foldPurchase();
+    bumpSoon();
+  }
+
+  const orig = window.switchTab;
+  if (typeof orig === 'function') {
+    window.switchTab = function (t) { const r = orig.apply(this, arguments); try { onTab(t); } catch (e) { console.warn('[v104]', e); } return r; };
+    try { switchTab = window.switchTab; } catch (e) {}
+  }
+  const origHome = window.renderHome;
+  if (typeof origHome === 'function') {
+    window.renderHome = function () { const r = origHome.apply(this, arguments); try { renderMobileHome(); } catch (e) {} return r; };
+    try { renderHome = window.renderHome; } catch (e) {}
+  }
+
+  function boot() {
+    placePill(); renderMobileHome(); foldPurchase();
+    const act = document.querySelector('.section.active');
+    if (act) onTab(act.id.replace(/^tab-/, ''));
+    new MutationObserver(placePill).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const app = $('app-main');
+    if (app) new MutationObserver(bumpSoon).observe(app, { childList: true, subtree: true });
+  }
+  MQ.addEventListener ? MQ.addEventListener('change', () => { placePill(); renderMobileHome(); }) : 0;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 300)); else setTimeout(boot, 300);
+  /* อัปเดตตัวเลขหน้าแรกเมื่อคลาวด์ซิงก์ / จดบิลใหม่ */
+  setInterval(() => { if (MQ.matches && document.querySelector('#tab-home.active') && !document.hidden) renderMobileHome(); }, 30000);
+  window.addEventListener('storage', () => { if (MQ.matches) renderMobileHome(); });
+})();
+</script>
+
 </body>
 </html>
