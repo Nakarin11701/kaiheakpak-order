@@ -25845,7 +25845,8 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
   const ERR = {
     NOT_LOGGED_IN: 'ต้องล็อกอินคลาวด์ก่อน (ปุ่มคลาวด์มุมบน) ถึงจะใช้อ่านบิลได้',
     NOT_STAFF: 'บัญชีนี้ไม่ใช่พนักงานร้าน',
-    NO_AI_KEY: 'ยังไม่ได้ตั้งค่า AI อ่านบิล — เจ้าของร้านต้องใส่ ANTHROPIC_API_KEY ใน Supabase → Edge Functions → Secrets ก่อน',
+    NO_AI_KEY: 'ยังไม่ได้ตั้งค่า AI อ่านบิล — เจ้าของร้านต้องใส่ GEMINI_API_KEY ใน Supabase → Edge Functions → Secrets ก่อน',
+    AI_BUSY: 'AI ฟรีมีคนใช้เยอะ/ครบโควตาชั่วคราว รอสัก 1 นาทีแล้วลองใหม่ หรือกรอกเองได้',
     DAILY_LIMIT: 'วันนี้อ่านบิลครบจำนวนแล้ว (กันค่า AI บานปลาย) พรุ่งนี้ค่อยลองใหม่ หรือกรอกเองได้',
     BAD_IMAGE: 'รูปใหญ่เกินไปหรือเสีย ลองถ่ายใหม่',
     AI_ERROR: 'AI อ่านบิลไม่สำเร็จ ลองใหม่อีกครั้ง',
@@ -26180,7 +26181,7 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
 })();
 </script>
 
-<style id="kt-mob-v104">
+<style id="kt-mob-v104" data-v="105">
 /* ══════════════════════════════════════════════════════════════════════
    v104 · หน้าจอมือถือใหม่ (เฉพาะจอ ≤ 760px) — แนวเดียวกับ Recipe Note
    ลำดับความสำคัญของตัวหนังสือ:  ตัวเลขหลัก 32 · หัวหน้า 24 · หัวการ์ด 18 · เนื้อหา 15 · รอง 13 · เล็กสุด 12.5
@@ -26266,7 +26267,42 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
   #kt-mh .kp .l{ font-size:13px; color:var(--text2); font-weight:600; }
   #kt-mh .kp .v{ font-size:22px; font-weight:800; line-height:1.2; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #kt-mh .kp .s{ font-size:12.5px; color:var(--text3); margin-top:2px; }
-  #kt-mh .kp .v.pos{ color:#22B07D; } #kt-mh .kp .v.neg{ color:#E5484D; }
+  #kt-mh .kp .v.pos{ color:var(--kt-good); } #kt-mh .kp .v.neg{ color:var(--kt-bad); }
+
+  /* v105 · สีที่คนตาบอดสีก็แยกได้: ดี = ฟ้า, แย่ = แดงส้ม (แทนเขียว/แดง) */
+  body.kt-m-on{ --kt-good:#1F6FEB; --kt-bad:#E5533D; --green:#1F6FEB; }
+  body.kt-m-on.dark-mode{ --kt-good:#5BA4FF; --kt-bad:#FF7A5C; --green:#5BA4FF; --red:#FF7A5C; }
+
+  body.kt-m-on .k3-pos{ color:var(--kt-good) !important; } body.kt-m-on .k3-neg{ color:var(--kt-bad) !important; }
+  /* ประโยคสรุปบนการ์ดใหญ่ */
+  #kt-mh .mh-head{ display:flex; align-items:center; gap:8px; font-size:16px; font-weight:800; line-height:1.35;
+    background:rgba(255,255,255,.16); border-radius:14px; padding:9px 12px; margin:0 0 14px; position:relative; z-index:1; }
+  #kt-mh .mh-head svg{ width:20px; height:20px; flex:none; }
+  #kt-mh .mh-bar2{ margin:14px 0 4px; position:relative; z-index:1; }
+  #kt-mh .mh-bar2 .tr{ position:relative; height:10px; border-radius:99px; background:rgba(255,255,255,.22); }
+  #kt-mh .mh-bar2 .tr i{ position:absolute; left:0; top:0; bottom:0; border-radius:inherit; background:#fff; }
+  #kt-mh .mh-bar2 .tr b{ position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:rgba(255,255,255,.85); border-radius:2px; }
+  #kt-mh .mh-bar2 .lb{ position:relative; height:34px; margin-top:4px; }
+  #kt-mh .mh-bar2 .lb span{ position:absolute; transform:translateX(-50%); font-size:12px; line-height:1.25; text-align:center; opacity:.9; white-space:nowrap; }
+  #kt-mh .mh-bar2 .lb span:last-child:not(:first-child){ transform:translateX(-70%); }
+
+  /* สรุปบนสุดของหน้าภาพรวม */
+  #kt-sumhead{ display:none; }
+  body.kt-m-on #kt-sumhead{ display:block; border-radius:22px; padding:18px; margin:0 0 14px; color:#fff;
+    background:var(--primary-grad, linear-gradient(120deg,var(--primary),var(--primary-dark))); box-shadow:0 18px 36px -18px var(--primary); }
+  #kt-sumhead .h{ display:flex; gap:8px; align-items:center; font-size:16px; font-weight:800; line-height:1.35; }
+  #kt-sumhead .h svg{ width:20px; height:20px; flex:none; }
+  #kt-sumhead .v{ font-size:32px; font-weight:800; line-height:1.15; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+  #kt-sumhead .s{ font-size:14px; opacity:.92; }
+  #kt-sumhead .stk{ display:flex; height:10px; border-radius:99px; overflow:hidden; margin:14px 0 8px; background:rgba(0,0,0,.25); }
+  #kt-sumhead .stk i{ display:block; height:100%; }
+  #kt-sumhead .lg{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; opacity:.95; }
+  #kt-sumhead .lg span{ display:inline-flex; align-items:center; gap:6px; }
+  #kt-sumhead .lg span::before{ content:""; width:10px; height:10px; border-radius:3px; background:var(--c); }
+
+  /* ไอคอนเส้นชุดเดียว แทน emoji */
+  .kt-ic{ display:inline-flex; width:1.15em; height:1.15em; vertical-align:-.2em; margin-right:.3em; color:var(--primary); }
+  .kt-ic svg{ width:100%; height:100%; }
 
   /* รายการออร์เดอร์ล่าสุด อ่านง่ายขึ้น */
   body.kt-m-on #home-recent > *{ padding-top:10px; padding-bottom:10px; }
@@ -26318,6 +26354,34 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
   function goalAmt() { try { return typeof ktGoGet === 'function' ? (+ktGoGet().sales || 0) : 0; } catch (e) { return 0; } }
   function lowCount() { try { return typeof ktGoLowStock === 'function' ? ktGoLowStock().length : 0; } catch (e) { return 0; } }
 
+  const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + baht0(Math.abs(n));
+  const ICK = { ok: SVG('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/>'),
+                up: SVG('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+                go: SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'),
+                sun: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') };
+  /* ประโยคสรุปบนสุด: ตอบคำถามเดียว "วันนี้เป็นยังไงบ้าง" */
+  function heroLine(t, goal, avg) {
+    if (!t.bills) return `${ICK.sun}<span>${avg ? `วันนี้ยังไม่มีบิล · ปกติขายได้วันละ ${baht0(avg)}` : 'วันนี้ยังไม่มีบิล — เริ่มขายได้เลย'}</span>`;
+    if (goal > 0) return t.sales >= goal
+      ? `${ICK.ok}<span>ถึงเป้าแล้ว! เกินมา ${baht0(t.sales - goal)}</span>`
+      : `${ICK.go}<span>อีก ${baht0(goal - t.sales)} ถึงเป้าวันนี้</span>`;
+    if (avg) return t.sales >= avg
+      ? `${ICK.up}<span>ดีกว่าวันปกติ ${baht0(t.sales - avg)}</span>`
+      : `${ICK.go}<span>อีก ${baht0(avg - t.sales)} จะเท่าวันปกติ</span>`;
+    return `${ICK.ok}<span>${t.bills} บิลแล้ววันนี้</span>`;
+  }
+  /* แถบความคืบหน้า + หมุด "เฉลี่ย" / "เป้า" */
+  function heroBar(sales, goal, avg) {
+    const marks = [];
+    if (avg > 0) marks.push(['เฉลี่ย', avg]);
+    if (goal > 0) marks.push(['เป้า', goal]);
+    if (!marks.length) return '';
+    const max = Math.max(sales, ...marks.map(m => m[1])) * 1.15;
+    const pc = v => Math.max(0, Math.min(100, v / max * 100));
+    return `<div class="mh-bar2"><div class="tr"><i style="width:${pc(sales)}%"></i>${marks.map(m => `<b style="left:${pc(m[1])}%"></b>`).join('')}</div>
+      <div class="lb">${marks.map(m => `<span style="left:${pc(m[1])}%">${m[0]}<br>${baht0(m[1])}</span>`).join('')}</div></div>`;
+  }
+
   function renderMobileHome() {
     const home = $('tab-home'); if (!home) return;
     let w = $('kt-mh');
@@ -26329,21 +26393,22 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
     /* กำไรสุทธิ: ใช้ตัวเดียวกับหน้าภาพรวม (หักค่าโฆษณา/ต้นทุนแล้ว) ตัวเลขจะได้ตรงกันทุกหน้า */
     try { const h = ktComputeHero(); if (h && isFinite(h.totalProfit)) m.profit = h.totalProfit; } catch (e) {}
     const goal = goalAmt();
+    const avg = m.days ? m.sales / m.days : 0;
     const pct = goal > 0 ? Math.min(100, Math.round(t.sales / goal * 100)) : 0;
     const logo = (document.querySelector('.kt-brand-ring img') || {}).src || '';
     const low = lowCount();
     const MN = typeof KT_TH_MONTHS_FULL !== 'undefined' ? KT_TH_MONTHS_FULL[new Date().getMonth()] : 'เดือนนี้';
-    const avg = m.days ? m.sales / m.days : 0;
     w.innerHTML = `
       <div class="mh-greet">
         <div class="mh-ava">${logo ? `<img src="${esc(logo)}" alt="">` : '🍗'}</div>
         <div><h1>${greet()}</h1><p>${esc(dateLine())}</p></div>
       </div>
       <section class="mh-hero">
+        <div class="mh-head">${heroLine(t, goal, avg)}</div>
         <div class="mh-k">ยอดขายวันนี้</div>
         <div class="mh-v">${baht0(t.sales)}</div>
-        <div class="mh-s">${t.bills ? `${t.bills} บิล · กำไร ${baht0(t.profit)}` : 'ยังไม่มีบิล — เริ่มขายได้เลย'}</div>
-        ${goal > 0 ? `<div class="mh-bar"><i style="width:${pct}%"></i></div><div class="mh-goal">เป้าวันนี้ ${baht0(goal)} · ได้แล้ว ${pct}%</div>` : ''}
+        ${t.bills ? `<div class="mh-s">${t.bills} บิล · กำไร ${sign(t.profit)}</div>` : ''}
+        ${heroBar(t.sales, goal, avg)}
         <button class="mh-cta" data-go="pos">${IC.plus} เปิดขายหน้าร้าน</button>
       </section>
       <div class="mh-quick">
@@ -26355,7 +26420,7 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
       <div class="mh-hd"><h2>${esc(MN)}</h2><button data-go="summary">ดูทั้งหมด →</button></div>
       <div class="mh-kpis">
         <div class="kp"><div class="l">ยอดขาย</div><div class="v">${baht0(m.sales)}</div><div class="s">${m.bills} บิล</div></div>
-        <div class="kp"><div class="l">กำไรสุทธิ</div><div class="v ${m.profit < 0 ? 'neg' : 'pos'}">${baht0(m.profit)}</div><div class="s">${m.sales ? Math.round(m.profit / m.sales * 100) + '% ของยอดขาย' : '—'}</div></div>
+        <div class="kp"><div class="l">กำไรสุทธิ</div><div class="v ${m.profit < 0 ? 'neg' : 'pos'}">${sign(m.profit)}</div><div class="s">${m.sales ? Math.round(m.profit / m.sales * 100) + '% ของยอดขาย' : '—'}</div></div>
         <div class="kp"><div class="l">รับเงินจริง</div><div class="v">${baht0(m.net)}</div><div class="s">หลังแอปหัก</div></div>
         <div class="kp"><div class="l">เฉลี่ยต่อวัน</div><div class="v">${baht0(avg)}</div><div class="s">ขาย ${m.days} วัน</div></div>
       </div>`;
@@ -26381,7 +26446,7 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
     }
   }
   let bumpT = 0;
-  const bumpSoon = () => { clearTimeout(bumpT); bumpT = setTimeout(() => bumpTiny(document.querySelector('.section.active') || $('tab-home')), 250); };
+  const bumpSoon = () => { clearTimeout(bumpT); bumpT = setTimeout(() => { const r = document.querySelector('.section.active') || $('tab-home'); if (r && r.id === 'tab-summary') try { renderSumHead(); } catch (e) {} try { iconize(r); } catch (e) {} bumpTiny(r); }, 250); };
 
   /* ── ปุ่มคลาวด์: ย้ายไปไว้บนหัวเว็บ ไม่ลอยทับเนื้อหา ── */
   function placePill() {
@@ -26403,7 +26468,79 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
     pageTitle(t); placePill();
     if (t === 'home') renderMobileHome();
     if (t === 'purchases') foldPurchase();
+    if (t === 'summary') setTimeout(renderSumHead, 60);
     bumpSoon();
+  }
+
+  /* ── สรุปบนสุดของหน้าภาพรวม: ขายได้เท่าไหร่ → เหลือกำไรเท่าไหร่ เงินหายไปกับอะไร ── */
+  function renderSumHead() {
+    const tab = $('tab-summary'); if (!tab || !MQ.matches) return;
+    let m = null, h = null;
+    try { m = ktStatsMonth(); h = ktComputeHero(); } catch (e) { return; }
+    if (!m || !h) return;
+    let el = $('kt-sumhead');
+    if (!el) { el = document.createElement('div'); el.id = 'kt-sumhead'; const tt = tab.querySelector(':scope > .kt-mt'); tab.insertBefore(el, tt ? tt.nextSibling : tab.firstChild); }
+    const sales = +m.sales || 0, profit = +h.totalProfit || 0, fee = Math.max(0, sales - (+m.net || 0));
+    const cost = Math.max(0, sales - fee - profit);
+    const pct = sales ? Math.round(profit / sales * 100) : 0;
+    const big = fee >= cost ? ['ค่าแอปหัก', fee] : ['ต้นทุน + ค่าใช้จ่าย', cost];
+    const w = v => sales ? Math.max(0, v / sales * 100) : 0;
+    const MN = typeof KT_TH_MONTHS_FULL !== 'undefined' ? KT_TH_MONTHS_FULL[(m.ym && m.ym.month ? m.ym.month : new Date().getMonth() + 1) - 1] : 'เดือนนี้';
+    const html = !sales ? `<div class="h">${ICK.sun}<span>${esc(MN)} ยังไม่มียอดขาย</span></div>` : `
+      <div class="h">${profit >= 0 ? ICK.ok : ICK.go}<span>${profit >= 0 ? `ขาย 100 บาท เหลือกำไร ${pct} บาท` : 'เดือนนี้ยังขาดทุน'} · เสียไปกับ${big[0]}มากสุด</span></div>
+      <div class="v">${sign(profit)}</div>
+      <div class="s">กำไรสุทธิ ${esc(MN)} จากยอดขาย ${baht0(sales)} (${m.bills} บิล)</div>
+      <div class="stk"><i style="width:${w(fee)}%;background:#FFB86B"></i><i style="width:${w(cost)}%;background:rgba(255,255,255,.45)"></i><i style="width:${w(Math.max(0, profit))}%;background:#fff"></i></div>
+      <div class="lg"><span style="--c:#FFB86B">ค่าแอป ${baht0(fee)}</span><span style="--c:rgba(255,255,255,.45)">ต้นทุน+ค่าใช้จ่าย ${baht0(cost)}</span><span style="--c:#fff">กำไร ${baht0(profit)}</span></div>`;
+    if (el._h !== html) { el.innerHTML = html; el._h = html; }
+    /* คลังเดือนก่อน: ย้ายลงไปท้ายหน้า ไม่ให้แย่งที่บนสุด */
+    const ar = $('kt-ar-box'); if (ar && ar.parentNode === tab && tab.lastElementChild !== ar) tab.appendChild(ar);
+  }
+
+  /* ── emoji หน้าหัวข้อ → ไอคอนเส้นชุดเดียวกัน ── */
+  const P = {
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1.1 1.7 2.8 2 2.8.9 2.8 2.1-1.1 1.9-2.8 1.9c-1.4 0-2.5-.5-3-1.4M12 6v2M12 16v2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    down: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+    up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/>',
+    note: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.5"/>',
+    warn: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+    fire: '<path d="M12 22c4 0 7-2.7 7-6.8 0-3.7-2.6-6.1-4.3-8.2-.4 2-1.4 3.2-2.7 3.9C12.4 7.5 11 4.6 8.6 2.5 8.4 6 5 8.7 5 13.6 5 18.6 8 22 12 22z"/>',
+    cam: '<path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>'
+  };
+  const EMO = { '📚': 'book', '📊': 'chart', '💰': 'coin', '💵': 'coin', '⏱': 'clock', '🕒': 'clock', '⏰': 'clock', '📉': 'down', '📈': 'up',
+    '🎯': 'target', '🧾': 'receipt', '📅': 'cal', '📆': 'cal', '🔔': 'bell', '📦': 'box', '🛒': 'cart', '📝': 'note', '✅': 'check',
+    '⚠': 'warn', '💡': 'bulb', '🔥': 'fire', '📷': 'cam', '📸': 'cam', '🏆': 'trophy', '🥇': 'trophy', '🏪': 'store' };
+  const EMO_RE = new RegExp('^\\s*(' + Object.keys(EMO).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?\\s*');
+  function iconize(root) {
+    if (!MQ.matches || !root) return;
+    const wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const hits = [];
+    for (let n = wk.nextNode(); n && hits.length < 400; n = wk.nextNode()) {
+      const pe = n.parentElement;
+      if (!pe || pe.closest('script,style,textarea,input,select,option,svg,#kt-mh,#kt-sumhead,.kt-ic')) continue;
+      if (n.previousSibling && n.previousSibling.nodeType === 3 && n.previousSibling.textContent.trim()) continue;
+      const m = EMO_RE.exec(n.textContent);
+      if (m) hits.push([n, m]);
+    }
+    hits.forEach(([n, m]) => {
+      const sp = document.createElement('span'); sp.className = 'kt-ic'; sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = SVG(P[EMO[m[1]]]);
+      n.textContent = n.textContent.slice(m[0].length);
+      n.parentNode.insertBefore(sp, n);
+    });
   }
 
   const orig = window.switchTab;
