@@ -10517,6 +10517,11 @@ function ktRenderKpi(cur, prev, win, daily) {
     </div>`).join('');
 }
 
+/* v107: สีกลางระหว่างสองสี (ใช้แยก ทุนแฝง / บัฟเฟอร์ ให้อยู่ในแรมป์เดียวกัน) */
+function ktMixHex(a, b) {
+  const p = h => [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16));
+  try { const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round((v + y[i]) / 2).toString(16).padStart(2, '0')).join(''); } catch (e) { return b; }
+}
 /* ══════════ เงินหายไปไหน (แถบเดียว อ่านจบใน 3 วินาที) ══════════ */
 function ktRenderFlow(a) {
   const el = document.getElementById('sum-flow');
@@ -10525,7 +10530,8 @@ function ktRenderFlow(a) {
   const segs = [
     { k:'app',    lbl:'ค่าแอปหัก (GP · ค่าธรรมเนียม · ค่าส่ง · VAT)', val:a.appCut, c:v.cost[0] },
     { k:'food',   lbl:'ต้นทุนอาหาร',                 val:a.food,             c:v.cost[1] },
-    { k:'hidden', lbl:'ทุนแฝง + บัฟเฟอร์ขยายร้าน',   val:a.hidden + a.buffer, c:v.cost[2] },
+    { k:'hidden', lbl:'ทุนแฝง', val:a.hidden,         c:v.cost[2] },
+    { k:'buffer', lbl:'บัฟเฟอร์ขยายร้าน', val:a.buffer,          c:ktMixHex(v.cost[2], v.cost[3]) },
     { k:'ads',    lbl:'ค่าโฆษณา (บันทึกแยก)',        val:a.adsExtra,         c:v.cost[3] },
     { k:'profit', lbl:'กำไรสุทธิ',                   val:Math.max(a.profit, 0), c:v.profit }
   ].filter(s => s.val > 0);
@@ -22266,7 +22272,11 @@ body.kt-sky #kt-topnav{ margin-left:16px; }
     if (viaRule) return viaRule;
     // ชื่อตรงกันกับเมนูในระบบนี้ (เช่น เครื่องดื่ม “โค้ก”)
     const n = stripEmoji(it.name);
-    return allMenus().find(m => stripEmoji(m.name) === n) || null;
+    const exact = allMenus().find(m => stripEmoji(m.name) === n);
+    if (exact) return exact;
+    /* v106: ชื่อฝั่ง LINE มักมี "ข้าว" นำหน้า เช่น ข้าวไก่กรอบซอสซาวครีม ↔ ไก่กรอบซอสซาวครีม */
+    try { const hit = window.ktResolveMenuName && window.ktResolveMenuName(n, 'store'); if (hit) { const b = hit.replace(' (เดลิเวอรี่)', '').trim(); return allMenus().find(m => m.name === b) || { name: b, cost: 0 }; } } catch (e) {}
+    return null;
   }
   function buildPosOrder(o){
     const menuItems = []; let fCost = 0, boxes = 0; const unmatched = [];
@@ -26567,6 +26577,114 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
   /* อัปเดตตัวเลขหน้าแรกเมื่อคลาวด์ซิงก์ / จดบิลใหม่ */
   setInterval(() => { if (MQ.matches && document.querySelector('#tab-home.active') && !document.hidden) renderMobileHome(); }, 30000);
   window.addEventListener('storage', () => { if (MQ.matches) renderMobileHome(); });
+})();
+</script>
+
+<script id="kt-menu-fix-v106">
+/* ══════════════════════════════════════════════════════════════════════
+   v106 · แก้ "กดแก้ไขออเดอร์แล้วไม่ขึ้นชื่อเมนู ต้นทุนเพี้ยน"
+   สาเหตุ: ออเดอร์จาก LINE ใช้ชื่อเมนูฝั่งลูกค้า (เช่น "ข้าวไก่กรอบซอสซาวครีม")
+          แต่ในระบบร้านชื่อ "ไก่กรอบซอสซาวครีม" → ช่องเลือกเมนูหาไม่เจอ เลยว่าง
+          พอว่าง ต้นทุนอาหารก็หายไป เหลือแค่ไข่/ทุนแฝง
+   แก้:   1) หน้าแก้ไข: ถ้าชื่อไม่ตรงเป๊ะ จับคู่ให้เอง (ตัด "ข้าว" / emoji / (เดลิเวอรี่) แล้วเทียบ)
+             ถ้ายังหาไม่เจอ ใส่ชื่อเดิมไว้ในช่อง พร้อมขึ้นเตือนให้เลือกเอง — ชื่อไม่หายอีก
+          2) ออเดอร์ LINE ที่ติด "เช็กเมนู" อยู่แล้ว ถ้าจับคู่ได้ครบ แก้ชื่อให้ถูกอัตโนมัติ
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  const NONE = '— ไม่มี —';
+  const CATS = ['main', 'snack', 'promotion', 'sauce', 'addon'];
+  const norm = s => String(s || '')
+    .replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu, '')
+    .replace(/\(เดลิเวอรี่\)/g, '')
+    .replace(/\s+/g, '')
+    .replace(/^ข้าว(?=ไก่|หมู|กะเพรา)/, '')
+    .toLowerCase();
+
+  function allNames(channelType) {
+    const db = (typeof menuDatabase !== 'undefined' && menuDatabase) || {};
+    const order = channelType === 'delivery' ? ['delivery', 'store'] : ['store', 'delivery'];
+    const out = [];
+    order.forEach(ch => CATS.forEach(c => ((db[ch] || {})[c] || []).forEach(m => m && m.name && out.push(m.name))));
+    try { (getOtherStoresMenuDatabases() || []).forEach(({ db: d }) => d && ['delivery', 'store'].forEach(ch => CATS.forEach(c => ((d[ch] || {})[c] || []).forEach(m => m && m.name && out.push(m.name))))); } catch (e) {}
+    return out;
+  }
+
+  /* หาเมนูในระบบที่ตรงกับชื่อนี้ที่สุด (ไม่เจอ → null) */
+  function resolve(name, channelType) {
+    if (!name || name === NONE) return null;
+    const names = allNames(channelType);
+    if (names.includes(name)) return name;
+    const n = norm(name);
+    if (!n) return null;
+    const hits = names.filter(x => norm(x) === n);
+    if (hits.length) {
+      const want = channelType === 'delivery';
+      return hits.find(x => /\(เดลิเวอรี่\)/.test(x) === want) || hits[0];
+    }
+    /* ชื่อหนึ่งอยู่ในอีกชื่อ เลือกตัวที่ยาวใกล้เคียงที่สุด */
+    const part = names.filter(x => { const k = norm(x); return k.length >= 4 && (n.includes(k) || k.includes(n)); })
+      .sort((a, b) => Math.abs(norm(a).length - n.length) - Math.abs(norm(b).length - n.length));
+    return part[0] || null;
+  }
+  window.ktResolveMenuName = resolve;
+
+  /* 1) หน้าแก้ไขออเดอร์ */
+  const origAdd = window.addModalMenuRow;
+  if (typeof origAdd === 'function') {
+    window.addModalMenuRow = function (selectedName = NONE) {
+      const ch = (document.getElementById('om-channel') || {}).value;
+      const type = (ch === 'store' || ch === 'tct') ? 'store' : 'delivery';
+      const hit = resolve(selectedName, type);
+      const r = origAdd.call(this, hit || selectedName);
+      const rows = document.querySelectorAll('#om-menu-rows select.om-menu-sel');
+      const sel = rows[rows.length - 1];
+      if (sel && selectedName && selectedName !== NONE && !sel.value) {
+        const op = document.createElement('option');
+        op.value = selectedName; op.textContent = '⚠ ' + selectedName + ' (ไม่มีในเมนู เลือกใหม่)';
+        sel.insertBefore(op, sel.children[1] || null);
+        sel.value = selectedName;
+        sel.style.borderColor = '#E5533D';
+        try { calculateModalNet(true); } catch (e) {}
+      }
+      return r;
+    };
+    try { addModalMenuRow = window.addModalMenuRow; } catch (e) {}
+  }
+
+  /* 2) ซ่อมออเดอร์ LINE ที่ติด "เช็กเมนู" */
+  function healLineOrders() {
+    if (typeof orders === 'undefined' || !Array.isArray(orders)) return 0;
+    let fixed = 0;
+    orders.forEach(o => {
+      if (!o || !o.needsMenuAssignment || o.source !== 'line' || !Array.isArray(o.menuItems) || !o.menuItems.length) return;
+      const mapped = o.menuItems.map(m => resolve(m.name, 'store'));
+      if (mapped.some(x => !x)) return;
+      let fCost = 0;
+      o.menuItems = o.menuItems.map((m, i) => {
+        let c = 0; try { c = getLatestMenuCost(mapped[i], 'store') || 0; } catch (e) {}
+        if (!c) c = +m.cost || 0;
+        fCost += c;
+        return { name: mapped[i], cost: +c.toFixed(2) };
+      });
+      o.menu1Text = o.menuItems[0].name + ' x1';
+      o.menu2Text = o.menuItems.length > 1 ? o.menuItems.slice(1).map(m => m.name).join(' + ') + ' x1' : NONE;
+      o.foodCost = +fCost.toFixed(2);
+      o.cost = +(fCost + (+o.hiddenCost || 0) + (+o.bufferCost || 0)).toFixed(2);
+      o.profit = +((+o.net || 0) - o.cost).toFixed(2);
+      o.name = String(o.name || '').replace(/\s*\(เช็กเมนู:[^)]*\)\s*$/, '');
+      o.needsMenuAssignment = false;
+      fixed++;
+    });
+    if (fixed) {
+      try { safeSetOrders(); } catch (e) {}
+      ['renderWeeklyTab', 'renderSummary', 'renderHome', 'renderRecentActivity'].forEach(fn => { try { typeof window[fn] === 'function' && window[fn](); } catch (e) {} });
+      console.log('[v106] แก้ชื่อเมนูออเดอร์ LINE', fixed, 'บิล');
+    }
+    return fixed;
+  }
+  window.ktHealLineOrders = healLineOrders;
+  setTimeout(healLineOrders, 1500);
+  setInterval(healLineOrders, 60000);   // ออเดอร์ LINE ใหม่ที่ดึงเข้ามาทีหลัง
 })();
 </script>
 

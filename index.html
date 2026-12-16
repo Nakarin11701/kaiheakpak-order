@@ -497,6 +497,7 @@ const FALLBACK_MENU = [
 
 let MENU = [];
 let shopOpen = true;
+let eggOn = true;
 let cat = 'rice';
 let PROMOS = [];
 let catTouched = false;
@@ -583,11 +584,12 @@ async function loadMenu(){
     try {
       const [{ data: rows, error }, { data: st }] = await Promise.all([
         sb.from('menu_items').select('*').eq('active', true).order('sort'),
-        sb.from('shop_settings').select('is_open').eq('id', 1).maybeSingle()
+        sb.from('shop_settings').select('is_open, egg_available').eq('id', 1).maybeSingle()
       ]);
       if (error || !rows || !rows.length) throw error || new Error('empty');
       MENU = rows.map(normalizeItem);
       shopOpen = st ? st.is_open : true;
+      eggOn = st ? st.egg_available !== false : true;
       try {
         const { data: pr } = await sb.from('promotions').select('*').order('sort').order('created_at');
         PROMOS = (pr || []).map(p => ({ id: 'promo:' + p.id, type: 'promo', name: p.title, price: p.price, description: p.detail || '',
@@ -744,7 +746,8 @@ function renderItem(){
     groups += optGroup('เกลือ', 'salt', [{ v:true, t:'คลุกเกลือ' }, { v:false, t:'ไม่คลุกเกลือ' }]);
   } else {
     if (!it.noVeggie) groups += optGroup('ผัก', 'veggie', [{ v:true, t:'ใส่ผัก' }, { v:false, t:'ไม่ใส่ผัก' }]);
-    groups += optGroup('เพิ่มไข่ข้น', 'egg', [{ v:false, t:'ไม่เพิ่ม' }, { v:true, t:'เพิ่มไข่ข้น', s:`+${baht(it.eggPrice)}` }]);
+    if (eggOn) groups += optGroup('เพิ่มไข่ข้น', 'egg', [{ v:false, t:'ไม่เพิ่ม' }, { v:true, t:'เพิ่มไข่ข้น', s:`+${baht(it.eggPrice)}` }]);
+    else { detail.opts.egg = false; groups += `<div style="font-size:13.5px;color:var(--muted,#888);margin:4px 2px 10px">🥚 ไข่ข้นหมดแล้ววันนี้</div>`; }
     groups += optGroup('ช้อนส้อม', 'utensils', [{ v:true, t:'รับช้อนส้อม' }, { v:false, t:'ไม่รับ', s:'ช่วยลดขยะ' }]);
   }
   $('itemSheet').innerHTML = `
@@ -816,6 +819,7 @@ function orderMessage(code, c, total){
 }
 function errorText(msg){
   if (msg.includes('SHOP_CLOSED')) return 'ตอนนี้ร้านปิดรับออเดอร์แล้ว ขอโทษนะครับ';
+  if (msg.includes('EGG_OFF')) return 'ไข่ข้นหมดแล้ว ลบเมนูที่เพิ่มไข่ข้นออกจากตะกร้า แล้วสั่งใหม่อีกครั้งนะครับ';
   if (msg.includes('SOLD_OUT')) return `${(msg.split('SOLD_OUT:')[1] || 'บางเมนู').trim()} หมดแล้ว ลบออกจากตะกร้าก่อนนะครับ`;
   if (msg.includes('ITEM_NOT_FOUND')) return 'มีเมนูที่ร้านปิดไปแล้ว ลบออกจากตะกร้าก่อนนะครับ';
   if (msg.includes('RATE_LIMIT')) return 'สั่งถี่เกินไป รอสักครู่แล้วลองใหม่ หรือจ่ายออเดอร์ที่ค้างอยู่ก่อนนะครับ';
