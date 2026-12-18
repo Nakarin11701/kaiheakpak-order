@@ -1173,6 +1173,50 @@ $('roomInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('room
 .me-ord .st .ic svg{ width:22px; height:22px; }
 .me-ord .st .n{ position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; border-radius:999px; background:var(--red); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; padding:0 4px; }
 .me-sec{ font-family:'Kanit',sans-serif; font-weight:700; font-size:16px; margin:18px 16px 8px; color:var(--ink); }
+
+/* ═══════════ มิติ: เงาซ้อนชั้น ไฮไลต์ ความลึก ═══════════ */
+:root{ --d1:0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(120,40,20,.06), 0 8px 18px -10px rgba(150,50,20,.28), 0 22px 40px -26px rgba(170,40,20,.45); }
+body{ background:
+  radial-gradient(120% 60% at 100% 0%, rgba(255,203,5,.10), transparent 60%),
+  radial-gradient(90% 50% at 0% 40%, rgba(232,56,42,.07), transparent 60%),
+  linear-gradient(180deg,#FFF9F1 0%,#FFF3E6 100%) !important; background-attachment:fixed !important; }
+/* หัวข้อมีแถบสีนำหน้า */
+.sec-h h3{ position:relative; padding-left:12px; }
+.sec-h h3::before{ content:""; position:absolute; left:0; top:15%; bottom:15%; width:5px; border-radius:4px; background:linear-gradient(180deg,#FFCB05,#E8382A); box-shadow:0 2px 6px rgba(232,56,42,.4); }
+/* การ์ดเมนู: นูน มีไฮไลต์ขอบบน */
+.dish, .hxr .rc{ background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF6 100%) !important; box-shadow:var(--d1) !important; border:1px solid rgba(255,255,255,.8) !important; transition:transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s; }
+.dish:active, .hxr .rc:active{ transform:translateY(2px) scale(.98); box-shadow:0 1px 0 #fff inset, 0 4px 10px -6px rgba(150,50,20,.35) !important; }
+.dish .pic, .hxr .rc .im{ position:relative; }
+.dish .pic::after, .hxr .rc .im::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(60,20,10,.22) 100%); pointer-events:none; }
+.dish .price, .hxr .rc .p{ background:linear-gradient(90deg,#E8382A,#B5160C); -webkit-background-clip:text; background-clip:text; color:transparent !important; }
+.dish .plus{ background:radial-gradient(circle at 30% 25%,#FF6B5A 0%,#E8382A 45%,#B5160C 100%) !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 -2px 4px rgba(120,10,0,.35) inset, 0 8px 14px -6px rgba(180,22,12,.75) !important; }
+/* หมวดวงกลม: วงแหวนไล่สี + เงาลอย */
+.cat .ci{ background:linear-gradient(145deg,#FFFFFF,#FFE9E4) !important; box-shadow:0 0 0 2px #fff, 0 2px 0 3px rgba(232,56,42,.10), 0 12px 18px -10px rgba(170,40,20,.55) !important; }
+.cat.on .ci{ box-shadow:0 0 0 2.5px #fff, 0 0 0 5px transparent, 0 12px 20px -10px rgba(170,40,20,.7) !important; outline:3px solid #E8382A; outline-offset:2px; }
+.cat:active .ci{ transform:scale(.94); }
+/* การ์ดโปร: เงาลึก + แสงวิ่ง */
+.hxf{ box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 24px 40px -20px rgba(120,20,10,.85), 0 8px 16px -10px rgba(0,0,0,.4) !important; }
+.hxf::before{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent); transform:skewX(-18deg); animation:hxShine 3.6s ease-in-out infinite; }
+@keyframes hxShine{ 0%,55%{ left:-60%; } 100%{ left:130%; } }
+.hxf img{ box-shadow:0 0 0 4px rgba(255,255,255,.18), 0 14px 26px -8px rgba(0,0,0,.6) !important; animation:hxFloat 4s ease-in-out infinite; }
+@keyframes hxFloat{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-5px) rotate(2deg); } }
+.hxf .cd b{ box-shadow:0 -2px 0 rgba(0,0,0,.12) inset, 0 3px 8px -3px rgba(0,0,0,.5); }
+/* ช่องค้นหา / แถบล่าง / การ์ดหน้า "ฉัน" */
+.search{ box-shadow:var(--d1) !important; border-color:rgba(255,255,255,.9) !important; }
+.tabbar .tabs{ background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,248,240,.96)) !important; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 1px 0 #fff inset, 0 18px 36px -16px rgba(120,30,10,.55), 0 0 0 1px rgba(120,60,30,.07) !important; }
+.tab[data-tab="vCart"] .ic{ background:radial-gradient(circle at 30% 25%,#FF6B5A 0%,#E8382A 45%,#A9140A 100%) !important;
+  box-shadow:0 0 0 5px #FFF8F0, 0 1px 0 6px rgba(120,60,30,.06), 0 -3px 6px rgba(120,10,0,.35) inset, 0 14px 24px -8px rgba(180,22,12,.8) !important; }
+.me-stats, .me-ord{ background:linear-gradient(180deg,#FFFFFF,#FFFAF4) !important; box-shadow:var(--d1) !important; }
+.me-ord .st .ic{ background:linear-gradient(145deg,#FFF4F1,#FFE1DA) !important; box-shadow:0 1px 0 #fff inset, 0 6px 12px -6px rgba(200,40,20,.45); }
+.me-club{ box-shadow:0 1px 0 rgba(255,255,255,.15) inset, 0 20px 34px -18px rgba(60,20,10,.8) !important; }
+.me-top .av{ box-shadow:0 0 0 3px #fff, 0 0 0 5px #FFCB05, 0 10px 20px -8px rgba(0,0,0,.45) !important; }
+/* หน้ารายละเอียดเมนู */
+.opt{ background:linear-gradient(180deg,#fff,#FFF8F2) !important; box-shadow:0 1px 0 #fff inset, 0 4px 10px -6px rgba(150,50,20,.35); }
+.opt.on{ background:linear-gradient(180deg,#3A2A22,#1F1410) !important; box-shadow:0 1px 0 rgba(255,255,255,.15) inset, 0 8px 16px -8px rgba(0,0,0,.7) !important; }
+.opt.off{ background:#F3F3F5 !important; box-shadow:none !important; }
+@media (prefers-reduced-motion: reduce){ .hxf::before, .hxf img{ animation:none !important; } }
 </style>
 
 <script id="kt-shop-js-v2">
