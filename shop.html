@@ -72,6 +72,22 @@
   .o-line{ display:flex; gap:8px; font-size:14.5px; line-height:1.35; }
   .o-line b.q{ font-family:'Kanit',sans-serif; min-width:26px; }
   .o-line .opt{ color:var(--muted); font-size:13px; }
+  .o-line .chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  .chip{ font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:#F1EAE1; color:#5E5048; }
+  .chip.warn{ background:#FFE3DC; color:#B42318; }
+  .note-box{ background:#E6F4FF; color:#0B4A8B; border-radius:16px; padding:12px 14px; font-size:15px; font-weight:600; margin:4px 0 8px; }
+  .it{ padding:12px 0; border-bottom:1px solid var(--line); }
+  .it:last-of-type{ border-bottom:0; }
+  .it-h{ display:flex; align-items:baseline; gap:8px; }
+  .it-q{ font-family:'Kanit',sans-serif; font-size:18px; min-width:30px; }
+  .it-n{ font-family:'Kanit',sans-serif; font-size:18px; font-weight:600; flex:1; min-width:0; }
+  .it-p{ font-size:15px; color:var(--muted); white-space:nowrap; }
+  .it-opts{ margin:6px 0 0 38px; display:flex; flex-direction:column; gap:8px; }
+  .og-l{ font-size:12.5px; color:var(--muted); }
+  .og-r{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .og-r b{ font-size:16px; font-weight:700; }
+  .og-r b.warn{ color:#B42318; }
+  .og-r span{ font-size:14px; color:var(--muted); }
   .o-note{ margin-top:8px; font-size:13px; background:var(--amber-bg); color:var(--amber-ink); border-radius:10px; padding:7px 10px; }
   .o-actions{ display:flex; gap:8px; margin-top:12px; }
   .o-actions .btn-red{ flex:1; }
@@ -437,11 +453,38 @@ function payPill(o){
   if (o.status === 'pending_payment') return `<span class="pill wait">รอเงิน ${baht(o.total)}</span>`;
   return `<span class="pill paid">จ่ายแล้ว ${baht(o.total)}</span>`;
 }
+// ---------- แยกตัวเลือกของแต่ละเมนู ให้อ่านง่ายแบบแอปเดลิเวอรี่ ----------
+// คืน [{ g: หัวข้อ, v: ค่า, warn: ต้องระวัง(สีแดง), add: ราคาเพิ่ม }]
+function optGroups(it){
+  const toks = String(it.option_text || '').split('•').map(t => t.trim()).filter(Boolean);
+  const m = (typeof menu !== 'undefined' ? menu : []).find(x => x.id === it.id) || {};
+  return toks.map(t => {
+    if (/ช้อนส้อม/.test(t)) return { g:'ช้อนส้อม', v: /^ไม่/.test(t) ? 'ไม่รับ' : 'รับ' };
+    if (/ผัก/.test(t))      return { g:'ผัก', v: /^ไม่/.test(t) ? 'ไม่ใส่' : 'ใส่', warn: /^ไม่/.test(t) };
+    if (/ไข่ข้น/.test(t))    return { g:'ไข่ข้น', v:'เพิ่มไข่ข้น', warn:true, add: m.egg_price || null };
+    if (/เกลือ/.test(t))     return { g:'เกลือ', v: /^ไม่/.test(t) ? 'ไม่คลุกเกลือ' : 'คลุกเกลือ', warn: /^ไม่/.test(t) };
+    if (/^ไซส์|^ขนาด|^size/i.test(t)) return { g:'ขนาด', v:t };
+    if (/ซอส/.test(t))       return { g:'ซอส', v:t };
+    if (t === 'โปรโมชั่น')   return { g:'ประเภท', v:'โปรโมชั่น' };
+    return { g:'ตัวเลือก', v:t };
+  });
+}
+function itemDetail(it){
+  const gs = optGroups(it);
+  return `<div class="it">
+    <div class="it-h"><b class="it-q">${esc(it.qty)}x</b><b class="it-n">${esc(it.name)}</b><span class="it-p">${baht(it.unit_price * it.qty)}</span></div>
+    ${gs.length ? `<div class="it-opts">${gs.map(o => `<div class="og"><div class="og-l">${esc(o.g)}</div>
+      <div class="og-r"><b class="${o.warn ? 'warn' : ''}">${esc(o.v)}</b><span>${o.add ? '+' + baht(o.add) : ''}</span></div></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+function itemChips(it){
+  return optGroups(it).map(o => `<span class="chip ${o.warn ? 'warn' : ''}">${esc(o.g === 'ช้อนส้อม' ? (o.v === 'รับ' ? 'รับช้อน' : 'ไม่รับช้อน') : o.g === 'ผัก' ? (o.v === 'ใส่' ? 'ใส่ผัก' : 'ไม่ใส่ผัก') : o.v)}</span>`).join('');
+}
 function orderCard(o){
   const s = STATUS[o.status];
   const late = tabOf(o.status) === 'cooking' && minsAgo(o.paid_at || o.created_at) >= LATE_MINUTES;
   const items = (o.items || []).map(it =>
-    `<div class="o-line"><b class="q">${esc(it.qty)}×</b><span><b style="font-weight:600">${esc(it.name)}</b> <span class="opt">${esc(it.option_text)}</span></span></div>`).join('');
+    `<div class="o-line"><b class="q">${esc(it.qty)}×</b><span><b style="font-weight:600">${esc(it.name)}</b><span class="chips">${itemChips(it)}</span></span></div>`).join('');
   return `
   <div class="order">
     <div class="o-top">
@@ -478,11 +521,11 @@ function openDetail(id){
       <div class="row"><span>ชื่อ</span><b>${esc(o.customer_name || o.line_display_name || '-')}</b></div>
       <div class="row"><span>โทร</span><b>${esc(o.phone || '-')}</b></div>
       ${phone ? `<div style="margin-top:8px"><a class="icon-btn" href="tel:${esc(phone)}">โทรหาลูกค้า</a></div>` : ''}
-      ${o.note ? `<div class="o-note">หมายเหตุ: ${esc(o.note)}</div>` : ''}
     </div>
     <div class="box">
-      <h3>รายการ</h3>
-      ${(o.items || []).map(it => `<div class="row"><span><b>${esc(it.qty)}× ${esc(it.name)}</b><br><span class="opt" style="color:var(--muted);font-size:13px">${esc(it.option_text)}</span></span><b>${baht(it.unit_price * it.qty)}</b></div>`).join('')}
+      <h3>รายการ · ${(o.items || []).reduce((n, it) => n + (+it.qty || 0), 0)} ชิ้น</h3>
+      ${o.note ? `<div class="note-box">✍️ ${esc(o.note)}</div>` : ''}
+      ${(o.items || []).map(itemDetail).join('')}
       <div class="row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px"><b class="k">รวม</b><b class="k">${baht(o.total)}</b></div>
       ${o.paid_at ? `<div style="font-size:12.5px;color:var(--green-ink);margin-top:4px">ยืนยันรับเงิน ${timeText(o.paid_at)}</div>` : ''}
     </div>
