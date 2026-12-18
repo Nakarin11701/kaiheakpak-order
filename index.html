@@ -1262,6 +1262,17 @@ body{ background:
 .hero-wrap .slide .cap .go{ flex:none; background:linear-gradient(150deg,#E8382A,#B5160C); color:#fff; border-radius:999px; padding:6px 12px; font-size:13px; }
 .hero-wrap .slide .cap .tx{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
+
+/* การ์ดสถานะร้าน */
+#noticeArea .notice.closed{ display:none; }
+.hxf .k .sd{ width:9px; height:9px; border-radius:50%; background:#3BD671; box-shadow:0 0 0 3px rgba(59,214,113,.25); display:inline-block; }
+.hxf.is-closed .k .sd{ background:#FF5A4E; box-shadow:0 0 0 3px rgba(255,90,78,.25); }
+.hxf.is-closed{ background:linear-gradient(120deg,#2A2523 0%,#3D3431 60%,#5A3A30 140%) !important; }
+.hxf.is-closed img{ filter:grayscale(.6) brightness(.85); }
+.hxf .chips{ display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.hxf .sc{ font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; box-shadow:0 1px 0 rgba(255,255,255,.12) inset; }
+.hxf .sc.no{ background:rgba(255,90,78,.25); color:#FFD2CD; }
+
 @media (prefers-reduced-motion: reduce){ .hx-food{ animation:none !important; } .hxf::before, .hxf img{ animation:none !important; } }
 </style>
 
@@ -1302,21 +1313,38 @@ body{ background:
   }
   const pad = n => String(n).padStart(2, '0');
 
+  /* เวลาเปิดถัดไป (ข้อความ) จากตาราง */
+  function nextOpenText() {
+    if (!SCHED) return '';
+    const bk = new Date(Date.now() + 7 * 3600e3), dow = bk.getUTCDay(), mins = bk.getUTCHours() * 60 + bk.getUTCMinutes();
+    const tm = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+    const DN = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'];
+    for (let k = 0; k < 8; k++) {
+      const d = SCHED[(dow + k) % 7]; if (!d || !d.on) continue;
+      if (k === 0 && tm(d.open) <= mins) continue;
+      return (k === 0 ? 'วันนี้' : k === 1 ? 'พรุ่งนี้' : 'วัน' + DN[(dow + k) % 7]) + ' ' + d.open + ' น.';
+    }
+    return '';
+  }
+  function todayHours() {
+    if (!SCHED) return '';
+    const bk = new Date(Date.now() + 7 * 3600e3), d = SCHED[bk.getUTCDay()];
+    return d && d.on ? `${d.open}–${d.close} น.` : 'วันนี้ร้านหยุด';
+  }
+  /* การ์ดสถานะร้าน */
   function flashHTML() {
     const open = typeof shopOpen === 'undefined' || shopOpen;
+    const egg = typeof eggOn === 'undefined' || eggOn, veg = typeof vegOn === 'undefined' || vegOn;
     const items = (typeof MENU !== 'undefined' ? MENU : []).filter(m => !m.soldOut);
-    const img = ((typeof PROMOS !== 'undefined' ? PROMOS : []).find(p => p.orderable && p.img) || items.find(m => m.img) || {}).img || '';
-    const minP = items.filter(m => m.type === 'rice' && m.price).reduce((a, m) => Math.min(a, m.price), Infinity);
-    const c = null;   // ไม่แสดงนับถอยหลังปิดร้าน
-    let cd = '';
-    if (c) { const s = Math.max(0, Math.floor((c - Date.now()) / 1000));
-      cd = `<div class="cd" aria-label="ปิดรับในอีก"><b>${pad(Math.floor(s / 3600))}</b><i>:</i><b>${pad(Math.floor(s / 60) % 60)}</b><i>:</i><b>${pad(s % 60)}</b></div>`; }
-    return `<button class="hxf" data-hxgo="menu">
-      <div style="position:relative;z-index:1;min-width:0">
-        <div class="k">⚡ ${open ? 'เปิดรับออเดอร์' : 'ร้านปิดรับอยู่'}</div>
-        <div class="h">${!open ? 'ดูเมนูไว้ก่อน<em>ได้</em>' : c ? 'สั่งก่อน<em>ร้านปิด</em>' : 'ร้อน ๆ <em>ทุกจาน</em>'}</div>
-        <div class="s">${isFinite(minP) ? `ข้าวไก่กรอบเริ่มต้น ฿${minP} · ` : ''}ส่งถึงหน้าห้อง</div>
-        ${cd}
+    const img = (items.find(m => m.img) || {}).img || '';
+    const hrs = todayHours(), nxt = open ? '' : nextOpenText();
+    const chip = (ok, t) => `<span class="sc ${ok ? 'ok' : 'no'}">${t} ${ok ? 'มี' : 'หมด'}</span>`;
+    return `<button class="hxf ${open ? 'is-open' : 'is-closed'}" data-hxgo="menu">
+      <div style="position:relative;z-index:1;min-width:0;flex:1">
+        <div class="k"><i class="sd"></i>สถานะร้านตอนนี้</div>
+        <div class="h">${open ? 'เปิด<em>รับออเดอร์</em>' : 'ปิด<em>รับออเดอร์</em>'}</div>
+        <div class="s">${open ? (hrs ? 'เวลาร้าน ' + hrs : 'สั่งได้เลย ส่งถึงหน้าห้อง') : (nxt ? 'เปิดอีกครั้ง ' + nxt : 'ดูเมนูไว้ก่อนได้ เดี๋ยวกลับมาเปิด')}</div>
+        <div class="chips">${chip(egg, '🥚 ไข่ข้น')}${chip(veg, '🥬 ผัก')}</div>
       </div>
       ${img ? `<img src="${img}" alt="">` : ''}
     </button>`;
