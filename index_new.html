@@ -4852,6 +4852,13 @@ try {
         </label>
       </div>
       <input type="text" id="pos-order-id" class="kt-pos-oid" placeholder="รหัสออเดอร์ (ถ้ามี) — พิมพ์ GF/LM/SF แล้วระบบเลือกช่องทางให้" onkeyup="detectChannelPOS(this.value)">
+      <div class="kt-pos-daterow" id="pos-bill-daterow">
+        <span class="kt-pos-dl">📅 วันที่บิล</span>
+        <input type="date" id="pos-bill-date" onchange="ktPosDateUI()">
+        <input type="time" id="pos-bill-time" onchange="ktPosDateUI()">
+        <button type="button" class="btn btn-sm" id="pos-bill-today" onclick="ktPosDateReset()">วันนี้</button>
+        <div class="kt-pos-dwarn" id="pos-bill-dwarn"></div>
+      </div>
       <input type="hidden" id="pos-selected-channel" value="store">
 
       <!-- ตะกร้า -->
@@ -8863,7 +8870,8 @@ window.onload = () => {
     let ads = gv('pos-det-ads');
     let vat = gv('pos-det-vat');
 
-    let d = new Date();
+    let d = (typeof ktPosPickDate === 'function' && ktPosPickDate()) || new Date();
+    const _ktBack = typeof ktPosPickDate === 'function' && !!ktPosPickDate();
     const THAI_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     let dateStr = d.getDate() + ' ' + THAI_MONTHS_SHORT[d.getMonth()] + ' ' + (d.getFullYear() + 543 - 2500).toString().slice(-2);
     
@@ -8919,8 +8927,9 @@ window.onload = () => {
             id: Date.now() + Math.floor(Math.random() * 1000),
             channel: ch,
             date: dateStr,
-            month: new Date().getMonth() + 1,
-            year: new Date().getFullYear(),
+            month: d.getMonth() + 1,
+            year: d.getFullYear(),
+            ...(_ktBack ? { time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), backdated: true } : {}),
             name: orderBaseName,
             menuItems: gMenuItems,  // ✅ เพิ่ม menuItems เพื่อให้หน้าแก้ไขออร์เดอร์โหลดเมนูได้ครบทันที
             menu1Text: gMenuNames[0] || '— ไม่มี —',
@@ -26685,6 +26694,57 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
   window.ktHealLineOrders = healLineOrders;
   setTimeout(healLineOrders, 1500);
   setInterval(healLineOrders, 60000);   // ออเดอร์ LINE ใหม่ที่ดึงเข้ามาทีหลัง
+})();
+</script>
+
+<style id="kt-posdate-v108">
+.kt-pos-daterow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 4px; }
+.kt-pos-daterow .kt-pos-dl{ font-size:13px; font-weight:700; color:var(--text2); }
+.kt-pos-daterow input[type=date], .kt-pos-daterow input[type=time]{ margin:0; padding:7px 10px; border-radius:12px; font-size:14px; width:auto; flex:0 1 auto; }
+.kt-pos-daterow .btn-sm{ padding:6px 12px; }
+.kt-pos-daterow .kt-pos-dwarn{ flex-basis:100%; font-size:12.5px; font-weight:700; color:#E5533D; display:none; }
+.kt-pos-daterow.back{ background:rgba(229,83,61,.08); border:1px solid rgba(229,83,61,.35); border-radius:14px; padding:8px 10px; }
+.kt-pos-daterow.back .kt-pos-dwarn{ display:block; }
+</style>
+<script id="kt-posdate-v108-js">
+/* v108 · เลือกวันที่บิลในหน้าขายหน้าร้าน (ลงบิลย้อนหลังได้)
+   ไม่แตะ = ใช้เวลาตอนกดบันทึกเหมือนเดิม / เลือกวันอื่น = บิลลงวันนั้น (ค้างไว้จนกด "วันนี้" ลงหลายบิลติดกันได้) */
+(function () {
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  /* คืน Date ที่เลือก ถ้าเป็นวันนี้ (หรือไม่ได้เลือก) คืน null = ใช้เวลาปัจจุบัน */
+  window.ktPosPickDate = function () {
+    const di = $('pos-bill-date'); if (!di || !di.value) return null;
+    if (di.value === ymd(new Date())) return null;
+    const [y, m, d] = di.value.split('-').map(Number);
+    const t = ($('pos-bill-time') || {}).value || '12:00';
+    const [hh, mm] = t.split(':').map(Number);
+    return new Date(y, m - 1, d, hh || 0, mm || 0);
+  };
+  window.ktPosDateUI = function () {
+    const row = $('pos-bill-daterow'), di = $('pos-bill-date'); if (!row || !di) return;
+    const today = ymd(new Date());
+    if (di.value > today) { di.value = today; alert('ลงบิลล่วงหน้าไม่ได้ค่ะ เลือกวันนี้หรือย้อนหลังได้'); }
+    const p = ktPosPickDate();
+    row.classList.toggle('back', !!p);
+    const w = $('pos-bill-dwarn');
+    if (w) w.textContent = p ? `⏪ กำลังลงบิลย้อนหลัง: ${p.getDate()} ${TH[p.getMonth()]} ${String(p.getFullYear() + 543).slice(2)} เวลา ${pad(p.getHours())}:${pad(p.getMinutes())} — กด "วันนี้" เมื่อเสร็จ` : '';
+  };
+  window.ktPosDateReset = function () {
+    const di = $('pos-bill-date'), ti = $('pos-bill-time'), n = new Date();
+    if (di) { di.value = ymd(n); di.max = ymd(n); }
+    if (ti) ti.value = pad(n.getHours()) + ':' + pad(n.getMinutes());
+    ktPosDateUI();
+  };
+  const boot = () => { ktPosDateReset(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  /* ถ้าข้ามเที่ยงคืนโดยไม่ได้เลือกย้อนหลัง ให้เลื่อนเป็นวันใหม่เอง */
+  setInterval(() => {
+    const di = $('pos-bill-date'), row = $('pos-bill-daterow');
+    if (di && row && !row.classList.contains('back')) ktPosDateReset();
+  }, 60000);
 })();
 </script>
 
