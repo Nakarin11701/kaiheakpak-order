@@ -26888,5 +26888,127 @@ body.kt9-grouped #kt-more-btn, body.kt9-grouped #kt-more{ display:none !importan
 })();
 </script>
 
+<script id="kt-icons-v109-js">
+/* v109 · อีโมจิในหน้าจอ (ปุ่ม หัวข้อ ป้าย) → ไอคอนเส้นชุดเดียวกันทั้งแอป
+   ไม่แตะอีโมจิอาหารที่เป็นข้อมูลเมนู (🍗🍚🥤🍟 ฯลฯ) */
+(function () {
+  const P = {"edit": "<path d=\"M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6\"/><path d=\"M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3\"/>", "phone": "<rect x=\"6.5\" y=\"2.5\" width=\"11\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/>", "home": "<path d=\"M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z\"/>", "receipt": "<path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h4\"/>", "send": "<path d=\"M21 3 10 14\"/><path d=\"M21 3l-7 18-4-7-7-4z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "mega": "<path d=\"M3 10v4a1 1 0 0 0 1 1h2l6 4V5L6 9H4a1 1 0 0 0-1 1z\"/><path d=\"M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11\"/>", "cash": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 9.5v.01M18 14.5v.01\"/>", "warn": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17v.5\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "printer": "<path d=\"M7 9V3h10v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 2.7 2.7L16 9.5\"/>", "cam": "<path d=\"M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><circle cx=\"12\" cy=\"13\" r=\"3.8\"/>", "store": "<path d=\"M3 9l1.5-5h15L21 9\"/><path d=\"M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0\"/><path d=\"M5 12v8h14v-8\"/>", "cal": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "book": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z\"/><path d=\"M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/>", "note": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2.5\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/>", "down": "<path d=\"M3 7l6 6 4-4 8 8\"/><path d=\"M15 17h6v-6\"/>", "folder": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/>", "fire": "<path d=\"M12 22c4 0 7-2.7 7-6.8 0-3.7-2.6-6.1-4.3-8.2-.4 2-1.4 3.2-2.7 3.9C12.4 7.5 11 4.6 8.6 2.5 8.4 6 5 8.7 5 13.6 5 18.6 8 22 12 22z\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14.6-4.5L3 9\"/><path d=\"M3 4v5h5M4 13a8 8 0 0 0 14.6 4.5L21 15\"/><path d=\"M21 20v-5h-5\"/>", "play": "<path d=\"M8 5v14l11-7z\"/>", "calc": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><path d=\"M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4\"/>", "bulb": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "drop": "<path d=\"M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z\"/>", "brief": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18\"/>", "gem": "<path d=\"M6 3h12l3 6-9 12L3 9z\"/><path d=\"M3 9h18M12 21 8 9l4-6 4 6z\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "hand": "<path d=\"M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 15a1.5 1.5 0 0 1 2.5-1.7L7 14\"/>", "heart": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6\"/>", "box": "<path d=\"M21 8 12 3 3 8v8l9 5 9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1.1 1.7 2.8 2 2.8.9 2.8 2.1-1.1 1.9-2.8 1.9c-1.4 0-2.5-.5-3-1.4M12 6v2M12 16v2\"/>", "gear": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "save": "<path d=\"M12 3v12M7 10l5 5 5-5\"/><path d=\"M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17\"/>", "upload": "<path d=\"M12 15V3M7 8l5-5 5 5\"/><path d=\"M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17\"/>", "landmark": "<path d=\"M3 21h18M4 10h16M12 3 3 8h18z\"/><path d=\"M6 10v8M10 10v8M14 10v8M18 10v8\"/>", "drum": "<path d=\"M15.5 3a5.5 5.5 0 0 1 5.5 5.5c0 3.6-3.6 6.3-7.3 5.6l-3.4 3.4a2.3 2.3 0 1 1-3.3.4 2.3 2.3 0 1 1 .4-3.3l3.4-3.4C10.2 7.1 12 3 15.5 3z\"/>", "calcheck": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"m9 15 2 2 4-4\"/>", "up": "<path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/>"};
+  const E = {"✏": "edit", "🗑": "trash", "📱": "phone", "🏠": "home", "🧾": "receipt", "💸": "send", "🏦": "landmark", "🔎": "search", "🔍": "search", "💰": "coin", "📢": "mega", "💵": "cash", "⚠": "warn", "➕": "plus", "🖨": "printer", "✅": "check", "📥": "save", "📤": "upload", "💾": "save", "📷": "cam", "📸": "cam", "🏪": "store", "📆": "cal", "📅": "cal", "📒": "book", "📖": "book", "📊": "chart", "📈": "up", "📉": "down", "⚙": "gear", "📝": "note", "📦": "box", "🛒": "cart", "🎯": "target", "🔻": "down", "📂": "folder", "📁": "folder", "🔥": "fire", "🔄": "refresh", "▶": "play", "🧮": "calc", "💡": "bulb", "⏰": "clock", "⏱": "clock", "🕒": "clock", "🐔": "drum", "🛢": "drop", "💼": "brief", "💎": "gem", "💳": "card", "🔔": "bell", "👋": "hand", "💖": "heart", "📚": "book"};
+  const keys = Object.keys(E).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const RE = new RegExp('^(\\s*)(' + keys.join('|') + ')\\uFE0F?\\s?');
+  const SKIP = 'script,style,svg,textarea,input,select,option,[contenteditable],.kt9-ei,.kt-ic,#kt-sky-left';
+  function svg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>'; }
+  function run(root) {
+    root = root || document.body; if (!root) return;
+    const wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    for (let n = wk.nextNode(); n && hits.length < 1500; n = wk.nextNode()) {
+      const t = n.textContent; if (!t || t.length > 400) continue;
+      const m = RE.exec(t); if (!m) continue;
+      const pe = n.parentElement; if (!pe || pe.closest(SKIP)) continue;
+      hits.push([n, m]);
+    }
+    hits.forEach(([n, m]) => {
+      const sp = document.createElement('span'); sp.className = 'kt9-ei'; sp.innerHTML = svg(E[m[2]]);
+      n.textContent = m[1] + t2(n.textContent.slice(m[0].length));
+      n.parentNode.insertBefore(sp, n);
+    });
+  }
+  function t2(s) { return s; }
+  let timer = null;
+  function schedule() { if (timer) return; timer = setTimeout(() => { timer = null; try { run(); } catch (e) { console.warn('[v109 icons]', e); } }, 250); }
+  function boot() { run(); new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 700)); else setTimeout(boot, 700);
+})();
+</script>
+<style id="kt-icons-v109">
+.kt9-ei{ display:inline-flex; align-items:center; justify-content:center; width:1.1em; height:1.1em; margin-right:.3em; vertical-align:-0.18em; flex:none; }
+.kt9-ei svg{ width:100%; height:100%; }
+.sidebar-icon .kt9-ei, button:empty .kt9-ei{ margin-right:0; }
+</style>
+<style id="kt-todo-v109">
+.kt9-todo{ display:flex; flex-direction:column; gap:8px; margin:14px 0 4px; }
+.kt9-todo h3{ margin:0 0 2px; font-size:16px; font-weight:800; color:var(--text); }
+.kt9-ti{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; font:inherit; cursor:pointer; padding:12px 14px; border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--c) 40%, transparent); background:color-mix(in srgb, var(--c) 9%, var(--surface, transparent)); color:var(--text); }
+.kt9-ti .i{ width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; color:var(--c); background:color-mix(in srgb, var(--c) 18%, transparent); }
+.kt9-ti .i svg{ width:22px; height:22px; }
+.kt9-ti .t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.kt9-ti .t b{ font-size:15px; font-weight:700; }
+.kt9-ti .t small{ font-size:12.5px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kt9-ti .n{ min-width:26px; height:26px; padding:0 8px; border-radius:13px; background:var(--c); color:#fff; font-weight:800; font-size:13px; display:grid; place-items:center; }
+.kt9-ti.ok{ --c:#22c55e; }
+@media (min-width:641px){ #kt9-todo{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); margin:16px 0; } #kt9-todo h3{ grid-column:1/-1; } }
+</style>
+<script id="kt-todo-v109-js">
+/* v109 · การ์ด "ต้องทำตอนนี้" บนหน้าแรก: ออเดอร์ LINE ค้าง · ของใกล้หมด · ปิดงวด */
+(function () {
+  const IC = {"chat": "<path d=\"M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z\"/>", "warn": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17v.5\"/>", "calcheck": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"m9 15 2 2 4-4\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 2.7 2.7L16 9.5\"/>"};
+  const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SHOP = 'https://nakarin11701.github.io/kaiheakpak-order/shop.html';
+  let line = null;
+  async function loadLine() {
+    try {
+      const sb = window.ktCloud && ktCloud.client && ktCloud.client();
+      if (!sb || !(ktCloud.session && ktCloud.session())) { line = null; return; }
+      const from = new Date(Date.now() - 2 * 864e5).toISOString();
+      const { data, error } = await sb.from('orders').select('status').gte('created_at', from).is('deleted_at', null).in('status', ['pending_payment', 'paid']);
+      if (error) { line = null; return; }
+      line = { pending: data.filter(o => o.status === 'pending_payment').length, paid: data.filter(o => o.status === 'paid').length };
+    } catch (e) { line = null; }
+    tick();
+  }
+  function items() {
+    const out = [];
+    if (line && (line.pending + line.paid)) {
+      const s = [line.paid ? line.paid + ' จ่ายแล้ว รอทำ' : '', line.pending ? line.pending + ' รอตรวจสลิป' : ''].filter(Boolean).join(' · ');
+      out.push({ c: '#ef4444', i: 'chat', t: 'ออเดอร์ LINE รอดำเนินการ', s, n: line.pending + line.paid, go: 'line' });
+    }
+    let low = [];
+    try { low = typeof ktGoLowStock === 'function' ? ktGoLowStock() : []; } catch (e) {}
+    if (low.length) out.push({ c: '#eab308', i: 'warn', t: 'ของใกล้หมด ต้องซื้อ', s: low.slice(0, 3).map(x => x.name).join(' · ') + (low.length > 3 ? ' …' : ''), n: low.length, go: 'inventory' });
+    const d = new Date(), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), left = last - d.getDate();
+    if (left <= 5) out.push({ c: '#3b82f6', i: 'calcheck', t: left ? 'อีก ' + left + ' วันถึงปิดงวด' : 'วันนี้ปิดงวดสิ้นเดือน', s: 'เช็กลิสต์สิ้นเดือน · สรุปกำไรสุทธิ', n: '', go: 'close' });
+    return out;
+  }
+  function html() {
+    const its = items();
+    const rows = its.length ? its.map(x => '<button type="button" class="kt9-ti" data-go="' + x.go + '" style="--c:' + x.c + '"><span class="i">' + svg(x.i) + '</span><span class="t"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span>' + (x.n !== '' ? '<span class="n">' + x.n + '</span>' : '') + '</button>').join('')
+      : '<div class="kt9-ti ok"><span class="i">' + svg('check') + '</span><span class="t"><b>ไม่มีงานค้าง</b><small>' + (line ? 'ออเดอร์ LINE และของในร้านเรียบร้อย' : 'ของในร้านเรียบร้อย') + '</small></span></div>';
+    return '<h3>ต้องทำตอนนี้</h3>' + rows;
+  }
+  function host() {
+    const home = document.getElementById('tab-home'); if (!home) return null;
+    const mh = home.querySelector('.mh-hero');
+    if (mh && mh.offsetParent) return mh;
+    const kids = [...home.children].filter(e => e.id !== 'kt9-todo' && e.offsetParent && e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE');
+    return kids[0] || null;
+  }
+  let busy = false;
+  function tick() {
+    if (busy) return; busy = true;
+    try {
+      const h = host(); if (!h) return;
+      let box = document.getElementById('kt9-todo');
+      if (!box) { box = document.createElement('div'); box.id = 'kt9-todo'; box.className = 'kt9-todo';
+        box.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (!b) return; const g = b.dataset.go;
+          if (g === 'line') window.open(SHOP, '_blank'); else if (typeof switchTab === 'function') switchTab(g); }); }
+      if (h.nextElementSibling !== box) h.insertAdjacentElement('afterend', box);
+      const v = html(); if (box.innerHTML !== v) box.innerHTML = v;
+    } catch (e) {} finally { busy = false; }
+  }
+  window.ktTodoRefresh = tick;
+  function boot() {
+    tick(); loadLine(); setInterval(loadLine, 60000);
+    const home = document.getElementById('tab-home');
+    let t; if (home) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { const b = document.getElementById('kt9-todo'), h = host(); if (!b || !h || h.nextElementSibling !== b) tick(); }, 120); }).observe(home, { childList: true, subtree: true });
+    const s = window.switchTab;
+    if (typeof s === 'function') window.switchTab = function (x) { const r = s.apply(this, arguments); if (x === 'home') { setTimeout(tick, 150); loadLine(); } return r; };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 1200)); else setTimeout(boot, 1200);
+})();
+</script>
+
 </body>
 </html>
