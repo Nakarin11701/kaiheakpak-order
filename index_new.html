@@ -25886,6 +25886,8 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
     DAILY_LIMIT: 'วันนี้อ่านบิลครบจำนวนแล้ว (กันค่า AI บานปลาย) พรุ่งนี้ค่อยลองใหม่ หรือกรอกเองได้',
     BAD_IMAGE: 'รูปใหญ่เกินไปหรือเสีย ลองถ่ายใหม่',
     AI_ERROR: 'AI อ่านบิลไม่สำเร็จ ลองใหม่อีกครั้ง',
+    BAD_KEY: 'คีย์ AI (GEMINI_API_KEY) ใช้ไม่ได้แล้ว — ต้องสร้างคีย์ใหม่ที่ aistudio.google.com แล้วใส่แทนใน Supabase → Edge Functions → Secrets',
+    NO_MATCH: 'อ่านบิลได้ แต่ไม่มีรายการไหนตรงกับของในลิสต์ร้าน (วัตถุดิบ/สต็อก) — เพิ่มของในลิสต์ก่อน หรือกรอกเองได้',
     PARSE: 'AI อ่านบิลไม่ออก ลองถ่ายให้ชัดและเห็นทั้งใบ'
   };
 
@@ -25898,17 +25900,23 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
       const sb = window.ktCloud && ktCloud.client && ktCloud.client();
       const ses = window.ktCloud && ktCloud.session && ktCloud.session();
       if (!sb || !ses) throw { code: 'NOT_LOGGED_IN' };
-      const { data, error } = await sb.functions.invoke('scan-bill', { body: { image: sm.dataUrl, mime: 'image/jpeg' } });
+      /* v109: ส่งลิสต์ของร้านไปให้ AI จับคู่ — เอาเฉพาะรายการที่อยู่ในลิสต์ */
+      const KNOWN = {};
+      try { (ktLkIngs() || []).forEach(i => { if (i && i.name) KNOWN[String(i.name).trim()] = 'ing:' + i.id; }); } catch (e) {}
+      inv().forEach(i => { if (i && i.name && !KNOWN[String(i.name).trim()]) KNOWN[String(i.name).trim()] = 'inv:' + i.name; });
+      const { data, error } = await sb.functions.invoke('scan-bill', { body: { image: sm.dataUrl, mime: 'image/jpeg', known: Object.keys(KNOWN) } });
       if (error) {
         let code = 'AI_ERROR';
         try { const j = await error.context.json(); code = j.error || code; } catch (e) {}
         throw { code };
       }
-      if (!data || data.is_receipt === false || !(data.items || []).length) throw { code: 'PARSE' };
+      if (!data || data.is_receipt === false) throw { code: 'PARSE' };
+      if (!(data.items || []).length) throw { code: (data.skipped || []).length ? 'NO_MATCH' : 'PARSE' };
       scan.res = data;
       scan.lines = data.items.map(it => {
-        const g = (typeof ktLkGuess === 'function') ? ktLkGuess(it.name) : '';
-        return { on: true, name: it.name, amount: it.amount, qty: '', unit: it.unit || '', billQty: it.qty || '', link: '', hint: g,
+        const lk = (it.match && KNOWN[it.match]) || '';
+        const g = lk || ((typeof ktLkGuess === 'function') ? ktLkGuess(it.name) : '');
+        return { on: true, name: it.match || it.name, billName: it.name, amount: it.amount, qty: '', unit: it.unit || '', billQty: it.qty || '', link: lk, hint: g,
           type: /ถุง|กล่อง|ช้อน|ส้อม|ถ้วย|ฟอยล์|แก้ว|หลอด|ทิชชู|ถุงมือ|ฟิล์ม/.test(it.name) ? 'วัสดุอุปกรณ์' : 'ค่าวัตถุดิบ' };
       });
       scan.mode = 'split';
@@ -25949,7 +25957,7 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
         <button class="${scan.mode === 'one' ? 'on' : ''}" onclick="ktScanMode('one')">รวมเป็นรายการเดียว</button></div>
       <div style="margin-top:6px">${L.map((l, i) => `<div class="k3-line">
           <input type="checkbox" ${l.on ? 'checked' : ''} onchange="ktScanSet(${i},'on',this.checked)" aria-label="ใช้รายการนี้">
-          <input class="k3-in" value="${esc(l.name)}" onchange="ktScanSet(${i},'name',this.value)">
+          <input class="k3-in" value="${esc(l.name)}" title="บนบิล: ${esc(l.billName || l.name)}" onchange="ktScanSet(${i},'name',this.value)">
           <input class="k3-in k3-num" type="number" step="0.01" value="${num(l.amount)}" onchange="ktScanSet(${i},'amount',this.value)" style="text-align:right">
           ${scan.mode === 'split' ? `<div class="sub">
             <select class="k3-in" onchange="ktScanSet(${i},'type',this.value)"><option ${l.type === 'ค่าวัตถุดิบ' ? 'selected' : ''}>ค่าวัตถุดิบ</option><option ${l.type === 'วัสดุอุปกรณ์' ? 'selected' : ''}>วัสดุอุปกรณ์</option></select>
@@ -25961,6 +25969,7 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
           ${r.total ? `<div class="k3-muted">ยอดท้ายบิล ${baht(r.total)} ${Math.abs(diff) >= 1 ? `<b class="k3-neg">(ต่าง ${baht(diff)})</b>` : '✅ ตรง'}</div>` : ''}</div>
         <button class="k3-btn pri" style="padding:12px 18px" onclick="ktScanSave()" ${sum <= 0 ? 'disabled' : ''}>💾 บันทึกรายจ่าย</button>
       </div>
+      ${(r.skipped || []).length ? `<div class="k3-muted" style="margin-top:8px">ข้าม ${r.skipped.length} รายการที่ไม่อยู่ในลิสต์ร้าน: ${esc(r.skipped.slice(0, 6).map(x => x.name).join(', '))}${r.skipped.length > 6 ? ' …' : ''}</div>` : ''}
       <div class="k3-muted" style="margin-top:8px">AI อาจอ่านผิดได้ ตรวจชื่อกับราคาก่อนกดบันทึกนะครับ${r.remaining_today != null ? ' · วันนี้อ่านได้อีก ' + r.remaining_today + ' ใบ' : ''}</div>`);
   }
   window.ktScanMode = m => { scan.mode = m; renderReview(); };
