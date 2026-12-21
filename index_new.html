@@ -24449,9 +24449,13 @@ body.kt-sky #kt-topnav.kt-ink-host .kt-tn-more > button.on::after{display:none!i
   function skin(host, btn) {
     /* ก้อนพื้นหลังใช้สีเดียวกับปุ่มที่เลือกของธีมนั้น (ม่วงทึบ/ขาว ฯลฯ) — อ่านค่าจริงก่อนซ่อน */
     host.classList.remove('kt-ink-host');
+    const tr = btn.style.transition; btn.style.transition = 'none';
     const cs = getComputedStyle(btn);
     const s = { bg: cs.backgroundColor, img: cs.backgroundImage, sh: cs.boxShadow, r: cs.borderRadius };
+    btn.style.transition = tr;
     host.classList.add('kt-ink-host');
+    /* v109: ธีมสว่างบางแบบอ่านได้พื้นใส → ใช้สีหลักแทน ไม่งั้นตัวอักษรขาวจะหายไปกับพื้นขาว */
+    if ((!s.img || s.img === 'none') && /rgba\([^)]*,\s*0\)|transparent/.test(s.bg)) s.bg = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#5845EE';
     const st = host._ink.ink.style;
     st.background = s.img && s.img !== 'none' ? s.img : s.bg; st.boxShadow = s.sh; st.borderRadius = s.r;
   }
