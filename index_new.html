@@ -9605,6 +9605,17 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
 </div>
 
+<div id="tab-money" class="section kt9-hub" data-group="money">
+  <div class="kt9-head"><span class="kt9-dot" style="--c:#22c55e"></span><div><div class="kt9-h1">เงิน</div><div class="kt9-sub">ทุกเรื่องเงินของร้านอยู่ที่นี่</div></div></div>
+  <div id="kt9-money-sum" class="kt9-sum"></div>
+  <div class="kt9-grid"><button type="button" class="kt9-tile" onclick="switchTab('summary')"><span class="kt9-ic" style="--c:#22c55e">📊</span><span class="kt9-tx"><b>ภาพรวม &amp; กำไร</b><small>กราฟ · ช่องทางขาย · เงินหายไปไหน</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('purchases')"><span class="kt9-ic" style="--c:#22c55e">🛒</span><span class="kt9-tx"><b>รายจ่าย &amp; เงินทุน</b><small>จดของที่ซื้อ · ถ่ายรูปบิล · สมุดเงินสด</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('close')"><span class="kt9-ic" style="--c:#22c55e">🧾</span><span class="kt9-tx"><b>ปิดงวดสิ้นเดือน</b><small>เช็กลิสต์สิ้นเดือน · สรุปกำไรสุทธิ</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('tax')"><span class="kt9-ic" style="--c:#22c55e">🏛️</span><span class="kt9-tx"><b>คำนวณภาษี</b><small>ประมาณภาษีจากยอดทั้งปี</small></span><span class="kt9-chev">›</span></button></div>
+</div>
+<div id="tab-shop" class="section kt9-hub" data-group="shop">
+  <div class="kt9-head"><span class="kt9-dot" style="--c:#a78bfa"></span><div><div class="kt9-h1">ร้าน</div><div class="kt9-sub">เมนู ของในร้าน และตั้งค่า</div></div></div>
+  <div class="kt9-sec">🍱 เมนู</div><div class="kt9-grid"><button type="button" class="kt9-tile" onclick="switchTab('menu')"><span class="kt9-ic" style="--c:#a78bfa">🍱</span><span class="kt9-tx"><b>เมนู &amp; ราคาขาย</b><small>ราคา รูป หมวดเมนูทุกช่องทาง</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('pricing')"><span class="kt9-ic" style="--c:#a78bfa">💹</span><span class="kt9-tx"><b>ราคาขาย &amp; กำไรต่อจาน</b><small>กำไรจริงต่อจาน หน้าร้าน vs แอป</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('menucost')"><span class="kt9-ic" style="--c:#a78bfa">💰</span><span class="kt9-tx"><b>ต้นทุนวัตถุดิบ &amp; สูตร</b><small>ราคาวัตถุดิบ · ต้นทุนต่อจาน</small></span><span class="kt9-chev">›</span></button></div>
+  <div class="kt9-sec">📦 ของในร้าน</div><div class="kt9-grid"><button type="button" class="kt9-tile" onclick="switchTab('inventory')"><span class="kt9-ic" style="--c:#a78bfa">📦</span><span class="kt9-tx"><b>สต็อก &amp; ของต้องซื้อ</b><small>ของใกล้หมด · รายการต้องซื้อ · นับสต็อก</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="switchTab('chicken')"><span class="kt9-ic" style="--c:#a78bfa">🐔</span><span class="kt9-tx"><b>ไก่รายเดือน</b><small>ไก่เข้า-ออก · น้ำมัน · ต้นทุนต่อชิ้น</small></span><span class="kt9-chev">›</span></button></div>
+  <div class="kt9-sec">⚙️ ตั้งค่า &amp; ข้อมูล</div><div class="kt9-grid"><button type="button" class="kt9-tile" onclick="openSettings()"><span class="kt9-ic" style="--c:#94a3b8">⚙️</span><span class="kt9-tx"><b>ตั้งค่า</b><small>ข้อมูลร้าน · คลาวด์ · ทุนเริ่มต้น</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="toggleDarkMode()"><span class="kt9-ic" style="--c:#94a3b8">🌙</span><span class="kt9-tx"><b>สลับโหมดมืด / สว่าง</b><small>เปลี่ยนสีทั้งแอป</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="exportBackupData()"><span class="kt9-ic" style="--c:#94a3b8">💾</span><span class="kt9-tx"><b>สำรองข้อมูล</b><small>ดาวน์โหลดไฟล์เก็บไว้</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="document.getElementById('import-file-input').click()"><span class="kt9-ic" style="--c:#94a3b8">📥</span><span class="kt9-tx"><b>นำเข้าข้อมูล</b><small>กู้คืนจากไฟล์สำรอง</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="exportReportToPDF()"><span class="kt9-ic" style="--c:#94a3b8">📄</span><span class="kt9-tx"><b>รายงาน PDF / Excel</b><small>ส่งออกรายงาน</small></span><span class="kt9-chev">›</span></button><button type="button" class="kt9-tile" onclick="doLogout()"><span class="kt9-ic" style="--c:#ef4444">🔒</span><span class="kt9-tx"><b>ออกจากระบบ</b><small></small></span><span class="kt9-chev">›</span></button></div>
+</div>
 <div id="tab-close" class="section"></div>
 <div id="tab-pricing" class="section">
   <div class="card kp-head">
@@ -9790,6 +9801,8 @@ window.addEventListener('resize', () => {
 
 // ชื่อหน้า + คำอธิบายสั้นๆ ที่แสดงบน topbar
 const _tabTitles = {
+  money:     ['เงิน',             'ภาพรวม กำไร รายจ่าย ปิดงวด ภาษี'],
+  shop:      ['ร้าน',             'เมนู ราคา ต้นทุน สต็อก และตั้งค่า'],
   home:      ['หน้าแรก',          'ภาพรวมวันนี้และทางลัดที่ใช้บ่อย'],
   summary:   ['ภาพรวม & กราฟ',   'สรุปผลประกอบการและแนวโน้มยอดขาย'],
   pos:       ['ระบบ POS',         'รับออร์เดอร์และคิดเงินหน้าร้าน'],
@@ -21220,10 +21233,10 @@ function ktGoLowStock() {
   const SV = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const NAV = [
     { t: 'home',    ic: SV('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'), lb: 'หน้าแรก' },
-    { t: 'pos',     ic: SV('<path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'), lb: 'ขาย', cls: 'sell' },
     { t: 'weekly',  ic: SV('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'), lb: 'บิล' },
-    { t: 'summary', ic: SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), lb: 'ภาพรวม' },
-    { t: '_more',   ic: SV('<path d="M4 6h16M4 12h16M4 18h16"/>'), lb: 'เพิ่มเติม' }
+    { t: 'pos',     ic: SV('<path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'), lb: 'ขาย', cls: 'sell' },
+    { t: 'money',   ic: SV('<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>'), lb: 'เงิน' },
+    { t: 'shop',    ic: SV('<path d="M3 9l1.5-5h15L21 9M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/>'), lb: 'ร้าน' }
   ];
 
   function curTab() { return document.body.getAttribute('data-tab') || 'home'; }
@@ -21852,7 +21865,7 @@ body.kt-sky #kt-topnav{ margin-left:16px; }
   const isSky = () => document.body.classList.contains('kt-sky');
   const MAIN = [
     { t: 'home', lb: 'หน้าแรก' }, { t: 'pos', lb: 'ขายหน้าร้าน' },
-    { t: 'weekly', lb: 'ประวัติการขาย' }, { t: 'summary', lb: 'ภาพรวม' }
+    { t: 'weekly', lb: 'บิล' }, { t: 'money', lb: 'เงิน' }, { t: 'shop', lb: 'ร้าน' }
   ];
   const MORE = [
     { t: 'menu', ic: '🍱', lb: 'เมนู & ราคาขาย', d: 'ราคา รูป หมวดเมนูทุกช่องทาง' },
@@ -26346,6 +26359,8 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
 
   /* ── หัวหน้าแต่ละแท็บ ── */
   const TITLES = {
+    money: ['เงิน', 'ภาพรวม กำไร รายจ่าย ปิดงวด ภาษี'],
+    shop: ['ร้าน', 'เมนู ราคา ต้นทุน สต็อก และตั้งค่า'],
     summary: ['ภาพรวม', 'ยอดขาย กำไร และเงินที่หายไปในแต่ละช่วง'],
     weekly: ['บิลทั้งหมด', 'ดู แก้ และค้นหาออเดอร์ที่จดไว้'],
     purchases: ['รายจ่าย & เงินทุน', 'จดของที่ซื้อ ถ่ายรูปบิล ดูเงินคงเหลือ'],
@@ -26745,6 +26760,119 @@ body:not(.dark-mode) .kt-lh-mode button.on{background:#fff;box-shadow:0 1px 4px 
     const di = $('pos-bill-date'), row = $('pos-bill-daterow');
     if (di && row && !row.classList.contains('back')) ktPosDateReset();
   }, 60000);
+})();
+</script>
+
+<style id="kt-hub-v109">
+/* ══════════════════════════════════════════════════════════════════════
+   v109 — จัดเมนูใหม่ 4 หมวด: หน้าแรก · บิล · [ขาย] · เงิน · ร้าน
+   ══════════════════════════════════════════════════════════════════════ */
+.kt9-hub{ padding-bottom:24px; }
+.kt9-head{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; }
+.kt9-dot{ width:10px; height:30px; border-radius:6px; background:var(--c); flex:none; }
+.kt9-h1{ font-size:26px; font-weight:800; color:var(--text); line-height:1.2; }
+.kt9-sub{ font-size:14px; color:var(--text2); margin-top:2px; }
+.kt9-sec{ font-size:15px; font-weight:800; color:var(--text); margin:20px 0 10px; }
+.kt9-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+.kt9-tile{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+  padding:14px 16px; border-radius:18px; border:1px solid var(--border, rgba(128,128,128,.2));
+  background:var(--surface, rgba(255,255,255,.04)); color:var(--text); font:inherit;
+  transition:transform .12s ease, border-color .12s ease; }
+.kt9-tile:hover{ border-color:var(--c, #fb923c); transform:translateY(-1px); }
+.kt9-tile:active{ transform:scale(.99); }
+.kt9-ic{ width:46px; height:46px; flex:none; display:grid; place-items:center; font-size:22px; border-radius:14px;
+  background:color-mix(in srgb, var(--c) 16%, transparent); }
+.kt9-tx{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.kt9-tx b{ font-size:15.5px; font-weight:700; color:var(--text); }
+.kt9-tx small{ font-size:12.5px; color:var(--text2); margin-top:2px; }
+.kt9-chev{ font-size:22px; color:var(--text2); opacity:.6; }
+.kt9-sum{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:6px; }
+.kt9-sum:empty{ display:none; }
+.kt9-sum .c{ border-radius:16px; padding:12px 14px; background:var(--surface, rgba(255,255,255,.04)); border:1px solid var(--border, rgba(128,128,128,.2)); }
+.kt9-sum .c.hero{ background:linear-gradient(135deg,#22c55e,#0f766e); border:0; color:#fff; }
+.kt9-sum .l{ font-size:12.5px; color:var(--text2); }
+.kt9-sum .c.hero .l{ color:#dcfce7; }
+.kt9-sum .v{ font-size:20px; font-weight:800; color:var(--text); margin-top:2px; }
+.kt9-sum .c.hero .v{ color:#fff; }
+@media (max-width:640px){ .kt9-head{ display:none; } .kt9-grid{ grid-template-columns:1fr; } .kt9-sum{ grid-template-columns:1fr 1fr; } .kt9-sum .c.hero{ grid-column:1 / -1; } .kt9-h1{ font-size:22px; } }
+/* แถบเมนูข้าง: หัวกลุ่ม */
+.kt9-grp{ font-size:11.5px; font-weight:800; letter-spacing:.04em; color:var(--text2); padding:14px 14px 4px; display:flex; align-items:center; gap:8px; }
+.kt9-grp i{ width:8px; height:8px; border-radius:4px; background:var(--c); display:inline-block; }
+body.kt9-grouped #kt-more-btn, body.kt9-grouped #kt-more{ display:none !important; }
+</style>
+<script id="kt-hub-v109-js">
+/* v109 · เมนูหลักแบบ 4 หมวด
+   - แถบล่าง (มือถือ) และแถบบน (คอม): หน้าแรก · บิล · ขาย · เงิน · ร้าน
+   - หน้า "เงิน" และ "ร้าน" เป็นหน้ารวม กดเข้าหน้าเดิมได้ทุกหน้า (ฟีเจอร์เดิมครบ)
+   - เมนูข้าง: เลิกซ่อนใน "อื่นๆ" แบ่งเป็นกลุ่ม ขาย / เงิน / ร้าน */
+(function () {
+  const GROUP = { home:'home', pos:'pos', weekly:'weekly',
+    money:'money', summary:'money', purchases:'money', close:'money', tax:'money',
+    shop:'shop', menu:'shop', pricing:'shop', menucost:'shop', inventory:'shop', chicken:'shop' };
+  const $ = id => document.getElementById(id);
+  const baht = n => '฿' + Math.round(+n || 0).toLocaleString('th-TH');
+
+  function markGroup() {
+    const t = document.body.getAttribute('data-tab') || 'home';
+    const g = GROUP[t] || t;
+    document.querySelectorAll('#kt-mnav button[data-t], #kt-topnav > button[data-t]').forEach(b => {
+      const on = b.getAttribute('data-t') === g;
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    const mb = $('kt-tn-more-btn'); if (mb) mb.classList.remove('on');
+  }
+
+  function renderMoneySum() {
+    const box = $('kt9-money-sum'); if (!box) return;
+    let m = null, h = null;
+    try { m = typeof ktStatsMonth === 'function' ? ktStatsMonth() : null; h = typeof ktComputeHero === 'function' ? ktComputeHero() : null; } catch (e) {}
+    if (!m) { box.innerHTML = ''; return; }
+    const sales = +m.sales || 0, net = +m.net || 0, profit = h ? (+h.totalProfit || 0) : 0;
+    box.innerHTML =
+      '<div class="c hero"><div class="l">กำไรเดือนนี้</div><div class="v">' + baht(profit) + '</div></div>' +
+      '<div class="c"><div class="l">ยอดขาย (' + (m.bills || 0) + ' บิล)</div><div class="v">' + baht(sales) + '</div></div>' +
+      '<div class="c"><div class="l">เงินเข้าจริง</div><div class="v">' + baht(net) + '</div></div>';
+  }
+
+  function groupSidebar() {
+    const inner = document.querySelector('#app-sidebar .kt-nav-inner');
+    if (!inner || inner.dataset.kt9) return;
+    const more = $('kt-more-btn');
+    const anchor = more || null;
+    const hdr = (txt, c) => { const d = document.createElement('div'); d.className = 'kt9-grp'; d.innerHTML = '<i style="--c:' + c + '"></i>' + txt; return d; };
+    const plan = [
+      ['ขาย', '#fb923c', ['pos', 'weekly']],
+      ['เงิน', '#22c55e', ['summary', 'purchases', 'close', 'tax']],
+      ['ร้าน', '#a78bfa', ['menu', 'pricing', 'menucost', 'inventory', 'chicken']]
+    ];
+    plan.forEach(([txt, c, ids]) => {
+      inner.insertBefore(hdr(txt, c), anchor);
+      ids.forEach(id => { const b = $('sb-' + id); if (b) { b.classList.remove('kt-sub'); b.classList.add('kt-pill'); inner.insertBefore(b, anchor); } });
+    });
+    const lbl = { weekly: 'บิล &amp; ประวัติการขาย', summary: 'ภาพรวม &amp; กำไร', purchases: 'รายจ่าย &amp; เงินทุน', close: 'ปิดงวดสิ้นเดือน', pos: 'ขายหน้าร้าน' };
+    Object.keys(lbl).forEach(k => { const t = document.querySelector('#sb-' + k + ' .kt-pill-txt'); if (t) t.innerHTML = lbl[k]; });
+    inner.dataset.kt9 = '1';
+    document.body.classList.add('kt9-grouped');
+  }
+
+  const s = window.switchTab;
+  if (typeof s === 'function') {
+    window.switchTab = function (t) {
+      const r = s.apply(this, arguments);
+      if (t === 'money') renderMoneySum();
+      setTimeout(markGroup, 0);
+      return r;
+    };
+  }
+
+  function boot() {
+    try { groupSidebar(); } catch (e) { console.warn('[v109] sidebar', e); }
+    try { new MutationObserver(() => setTimeout(markGroup, 0)).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] }); } catch (e) {}
+    setTimeout(markGroup, 300);
+    setTimeout(markGroup, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 400));
+  else setTimeout(boot, 400);
 })();
 </script>
 
